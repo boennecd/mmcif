@@ -17,14 +17,20 @@ risks. For computational details, run
 
 ## Installation
 
-The package requires R 4.1.0 or later and a C++17 compiler. If remotes
-or R.rsp is missing, install those packages from CRAN.
+Use R 4.1.0 or later. To install from source, use C++17 and Fortran
+compilers. Install the released version from CRAN.
+
+``` r
+install.packages(pkgs = "mmcif")
+```
+
+To install from GitHub, first install remotes and R.rsp if needed.
 
 ``` r
 install.packages(pkgs = c("remotes", "R.rsp"))
 ```
 
-Install the current version from GitHub.
+Install the development version from GitHub.
 
 ``` r
 remotes::install_github(repo = "boennecd/mmcif", build_vignettes = TRUE)
