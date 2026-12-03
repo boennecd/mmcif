@@ -39,3 +39,5 @@ results are from an earlier 0.1.2 candidate.
   - Valgrind 3.27.1 with `--track-origins=yes --leak-check=full` and one OpenBLAS
     thread. `--no-manual --use-valgrind --no-stop-on-test-error`. Zero NOTEs
     from the R package check.
+- macOS 15.2 (arm64), R 4.6.2, Apple Clang 17.0.0 and GNU Fortran 14.2.0. Zero NOTEs.
+- devtools::check_win_devel(), devtools::check_win_release(), and devtools::check_win_oldrelease(). **Archive NOTE**.
