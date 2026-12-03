@@ -12,11 +12,6 @@ results are from an earlier 0.1.2 candidate.
 
 - **Archive NOTE.** The CRAN incoming check identified a new submission
   from the archive.
-- **PDF size NOTE.** The GCC sanitizer check lacked Ghostscript for the
-  PDF size check.
-- **OpenMP worker storage.** Valgrind reported possibly lost worker
-  thread-local storage at exit. A standalone OpenMP program reproduced
-  the trace.
 
 **Test environment**
 
@@ -41,7 +36,6 @@ results are from an earlier 0.1.2 candidate.
 - Fedora 44 (x86_64), R-devel (2026-11-25 r90991), GCC and GNU Fortran 16.2.1.
   - AddressSanitizer, UndefinedBehaviorSanitizer, and strict bounds checks
     with leak detection disabled. `--no-manual --no-build-vignettes --as-cran`.
-    **PDF size NOTE**.
   - Valgrind 3.27.1 with `--track-origins=yes --leak-check=full` and one OpenBLAS
     thread. `--no-manual --use-valgrind --no-stop-on-test-error`. Zero NOTEs
-    from the R package check. **OpenMP worker storage**.
+    from the R package check.
