@@ -44,7 +44,8 @@ additional compiler optimizations.
 The model gives the conditional cumulative incidence function (CIF) for
 cause $k$ of individual $j$ in cluster $i$.
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 F_{kij}(t\mid \vec u_i, \vec\eta_i)
   &= \pi_k(\vec z_{ij}, \vec u_i)
      \Phi(-\vec x_{ij}(t)^\top\vec\gamma_k - \eta_{ik}) \\
@@ -56,13 +57,16 @@ F_{kij}(t\mid \vec u_i, \vec\eta_i)
   \vec\eta_i
 \end{pmatrix}
   &\sim N^{(2K)}(\vec 0;\Sigma).
-\end{aligned}$$
+\end{aligned}
+$$
 
 There are $K$ competing risks. For each cause, the trajectory term
 $\vec x_{ij}(t)^\top\vec\gamma_k$ must decrease monotonically with time
 $t$. The trajectory covariates have the form
 
-$$\vec x_{ij}(t) = (\vec h(t)^\top, \vec z_{ij}^\top)^\top$$
+$$
+\vec x_{ij}(t) = (\vec h(t)^\top, \vec z_{ij}^\top)^\top
+$$
 
 where $\vec h$ is a spline basis. The known covariates $\vec z_{ij}$
 also enter the risk part of the model.
@@ -71,14 +75,16 @@ also enter the risk part of the model.
 
 This example uses $K = 2$ competing risks and the following covariates.
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \vec x_{ij}(t)
   &= \left(\mathrm{atanh}\left(\frac{t - \delta/2}{\delta/2}\right),
      1, a_{ij}, b_{ij}\right) \\
 a_{ij} &\sim N(0, 1) \\
 b_{ij} &\sim \mathrm{Unif}(-1, 1) \\
 \vec z_{ij} &= (1, a_{ij}, b_{ij})
-\end{aligned}$$
+\end{aligned}
+$$
 
 The plots show the conditional CIF for each cause when the random
 effects and the covariates $a_{ij}$ and $b_{ij}$ are zero.
@@ -207,22 +213,16 @@ table(dat$cause) # distribution of causes (3 is censored)
 tapply(dat$time, dat$cause, quantile, 
        probs = seq(0, 1, length.out = 11), na.rm = TRUE)
 #> $`1`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 1.615e-05 4.918e-03 2.737e-02 9.050e-02 2.219e-01 4.791e-01 8.506e-01 1.358e+00 
-#>       80%       90%      100% 
-#> 1.744e+00 1.953e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 1.615e-05 4.918e-03 2.737e-02 9.050e-02 2.219e-01 4.791e-01 8.506e-01 1.358e+00 1.744e+00 1.953e+00 2.000e+00 
 #> 
 #> $`2`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.001448 0.050092 0.157119 0.276072 0.431094 0.669010 0.964643 1.336520 
-#>      80%      90%     100% 
-#> 1.607221 1.863063 1.993280 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.001448 0.050092 0.157119 0.276072 0.431094 0.669010 0.964643 1.336520 1.607221 1.863063 1.993280 
 #> 
 #> $`3`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.002123 0.246899 0.577581 1.007699 1.526068 2.000000 2.000000 2.000000 
-#>      80%      90%     100% 
-#> 2.000000 2.000000 2.000000
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.002123 0.246899 0.577581 1.007699 1.526068 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000
 ```
 
 Use `mmcif_data()` to prepare the data for the model.
@@ -237,7 +237,9 @@ comp_obj <- mmcif_data(
 The `mmcif_data()` function uses a natural cubic spline basis
 $\vec g(h(t))$ of the transformed time $h(t)$.
 
-$$h(t) = \mathrm{atanh}\left(\frac{t - \delta/2}{\delta/2}\right)$$
+$$
+h(t) = \mathrm{atanh}\left(\frac{t - \delta/2}{\delta/2}\right)
+$$
 
 For each cause, the function places knots at quantiles of the
 transformed event times. Use `spline_df` to set the degrees of freedom
@@ -287,10 +289,10 @@ bench::mark(
 #> # A tibble: 4 × 6
 #>   expression         min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>    <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 one thread      40.4ms   42.9ms      22.4        0B        0
-#> 2 two threads     45.7ms   77.3ms      13.3        0B        0
-#> 3 three threads   62.8ms     78ms      12.8        0B        0
-#> 4 four threads    59.6ms   77.1ms      12.9        0B        0
+#> 1 one thread     21.61ms  22.35ms      43.7        0B        0
+#> 2 two threads    11.55ms  12.31ms      78.9        0B        0
+#> 3 three threads   7.75ms    8.1ms     119.         0B        0
+#> 4 four threads    6.17ms   6.74ms     148.         0B        0
 
 # next, we compute the gradient of the log composite likelihood at the true 
 # parameters. First we assign a few functions to verify the result. You can 
@@ -329,18 +331,15 @@ rbind(
   `Numerical gradient` = 
     c(head(gr_num, -10), d_upper_to_full(tail(gr_num, 10))), 
   `Gradient package` = gr_package)
-#>                      [,1]   [,2]   [,3]  [,4]   [,5]  [,6]  [,7]   [,8]   [,9]
-#> Numerical gradient -98.12 -35.08 -34.63 48.15 -5.095 65.07 54.22 -43.89 -27.01
-#> Gradient package   -98.03 -35.02 -34.61 48.15 -5.050 65.09 54.26 -43.86 -26.99
-#>                     [,10]  [,11]  [,12]  [,13]  [,14] [,15] [,16]  [,17]  [,18]
-#> Numerical gradient -25.23 -36.50 -69.74 -60.26 -66.81 42.02 14.85 -7.650 -2.324
-#> Gradient package   -25.21 -36.43 -69.63 -60.22 -66.80 42.04 14.86 -7.641 -2.294
-#>                     [,19]  [,20] [,21]  [,22] [,23]  [,24]  [,25] [,26]   [,27]
-#> Numerical gradient -5.068 -43.15 10.28 -1.492 4.406 0.2705 -1.492 10.41 -0.2874
-#> Gradient package   -5.024 -43.13 10.27 -1.464 4.420 0.2806 -1.464 10.86 -0.3570
-#>                     [,28] [,29]   [,30]  [,31] [,32]  [,33]  [,34] [,35] [,36]
-#> Numerical gradient -4.417 4.406 -0.2874 -36.46 6.307 0.2705 -4.417 6.307 8.955
-#> Gradient package   -4.402 4.420 -0.3570 -36.42 6.311 0.2806 -4.402 6.311 8.967
+#>                      [,1]   [,2]   [,3]  [,4]   [,5]  [,6]  [,7]   [,8]   [,9]  [,10]  [,11]  [,12]  [,13]
+#> Numerical gradient -98.12 -35.08 -34.63 48.15 -5.095 65.07 54.22 -43.89 -27.01 -25.23 -36.50 -69.74 -60.26
+#> Gradient package   -98.03 -35.02 -34.61 48.15 -5.050 65.09 54.26 -43.86 -26.99 -25.21 -36.43 -69.63 -60.22
+#>                     [,14] [,15] [,16]  [,17]  [,18]  [,19]  [,20] [,21]  [,22] [,23]  [,24]  [,25] [,26]
+#> Numerical gradient -66.81 42.02 14.85 -7.650 -2.324 -5.068 -43.15 10.28 -1.492 4.406 0.2705 -1.492 10.41
+#> Gradient package   -66.80 42.04 14.86 -7.641 -2.294 -5.024 -43.13 10.27 -1.464 4.420 0.2806 -1.464 10.86
+#>                      [,27]  [,28] [,29]   [,30]  [,31] [,32]  [,33]  [,34] [,35] [,36]
+#> Numerical gradient -0.2874 -4.417 4.406 -0.2874 -36.46 6.307 0.2705 -4.417 6.307 8.955
+#> Gradient package   -0.3570 -4.402 4.420 -0.3570 -36.42 6.311 0.2806 -4.402 6.311 8.967
 
 # check the time to compute the gradient of the log composite likelihood
 bench::mark(
@@ -352,10 +351,10 @@ bench::mark(
 #> # A tibble: 4 × 6
 #>   expression         min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>    <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 one thread      65.3ms   70.7ms     13.7       336B        0
-#> 2 two threads     97.9ms  148.1ms      6.48      336B        0
-#> 3 three threads  112.8ms  122.6ms      7.82      336B        0
-#> 4 four threads   116.3ms  129.4ms      7.61      336B        0
+#> 1 one thread      35.8ms   36.2ms      27.4      336B        0
+#> 2 two threads     18.8ms   18.9ms      52.2      336B        0
+#> 3 three threads   13.1ms   13.3ms      73.6      336B        0
+#> 4 four threads      10ms   10.9ms      91.6      336B        0
 ```
 
 #### Optimization
@@ -367,7 +366,7 @@ Use `mmcif_start_values()` to get starting values, then use
 # find the starting values
 system.time(start <- mmcif_start_values(comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   0.051   0.015   0.046
+#>   0.038   0.008   0.023
 
 # the maximum likelihood without the random effects. Note that this is not 
 # comparable with the composite likelihood
@@ -376,8 +375,7 @@ attr(start, "logLik")
 
 # examples of using log_chol and log_chol_inv
 log_chol(Sigma)
-#>  [1] -0.59209  0.01446 -0.13801 -0.24947  0.29229 -0.24852  0.35613 -0.29291
-#>  [9] -0.18532 -0.21077
+#>  [1] -0.59209  0.01446 -0.13801 -0.24947  0.29229 -0.24852  0.35613 -0.29291 -0.18532 -0.21077
 stopifnot(all.equal(Sigma, log_chol(Sigma) |> log_chol_inv()))
 
 # set true values
@@ -391,15 +389,12 @@ gr_num <- numDeriv::grad(
   method = "simple")
 
 rbind(`Numerical gradient` = gr_num, `Gradient package` = gr_package)
-#>                      [,1]   [,2]   [,3]  [,4]   [,5]  [,6]  [,7]   [,8]   [,9]
-#> Numerical gradient -98.12 -35.08 -34.63 48.15 -5.095 65.07 54.22 -43.89 -27.01
-#> Gradient package   -98.03 -35.02 -34.61 48.15 -5.050 65.09 54.26 -43.86 -26.99
-#>                     [,10]  [,11]  [,12]  [,13]  [,14] [,15] [,16]  [,17]  [,18]
-#> Numerical gradient -25.23 -36.50 -69.74 -60.26 -66.81 42.02 14.85 -7.650 -2.324
-#> Gradient package   -25.21 -36.43 -69.63 -60.22 -66.80 42.04 14.86 -7.641 -2.294
-#>                     [,19]  [,20] [,21]  [,22] [,23] [,24]  [,25]  [,26] [,27]
-#> Numerical gradient -5.068 -43.15 5.159 -4.346 17.90 27.54 -25.51 -46.20 3.408
-#> Gradient package   -5.024 -43.13 5.150 -4.263 18.55 27.55 -25.61 -46.14 3.422
+#>                      [,1]   [,2]   [,3]  [,4]   [,5]  [,6]  [,7]   [,8]   [,9]  [,10]  [,11]  [,12]  [,13]
+#> Numerical gradient -98.12 -35.08 -34.63 48.15 -5.095 65.07 54.22 -43.89 -27.01 -25.23 -36.50 -69.74 -60.26
+#> Gradient package   -98.03 -35.02 -34.61 48.15 -5.050 65.09 54.26 -43.86 -26.99 -25.21 -36.43 -69.63 -60.22
+#>                     [,14] [,15] [,16]  [,17]  [,18]  [,19]  [,20] [,21]  [,22] [,23] [,24]  [,25]  [,26] [,27]
+#> Numerical gradient -66.81 42.02 14.85 -7.650 -2.324 -5.068 -43.15 5.159 -4.346 17.90 27.54 -25.51 -46.20 3.408
+#> Gradient package   -66.80 42.04 14.86 -7.641 -2.294 -5.024 -43.13 5.150 -4.263 18.55 27.55 -25.61 -46.14 3.422
 #>                     [,28] [,29] [,30]
 #> Numerical gradient -9.259 6.518 11.75
 #> Gradient package   -9.233 6.520 11.77
@@ -407,7 +402,7 @@ rbind(`Numerical gradient` = gr_num, `Gradient package` = gr_package)
 # optimize the log composite likelihood
 system.time(fit <- mmcif_fit(start$upper, comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>  39.387   4.822  48.504
+#>  11.285   0.044   3.203
 
 # the log composite likelihood at different points
 mmcif_logLik(comp_obj, truth, n_threads = 4L, is_log_chol = TRUE)
@@ -437,50 +432,38 @@ system.time(
   fits <- mmcif_fit(
     start$upper, comp_obj, n_threads = 4L, ghq_data = ghq_lists))
 #>    user  system elapsed 
-#>   84.85   15.05   98.55
+#>  21.781   0.096   6.187
 
 # compare the estimates
 rbind(sapply(fits, `[[`, "par") |> t(), 
       `Previous` = fit$par)
-#>          cause1:risk:(Intercept) cause1:risk:a cause1:risk:b
-#>                           0.5580        0.9123       0.08637
-#>                           0.5855        0.9494       0.08944
-#> Previous                  0.5867        0.9493       0.08992
-#>          cause2:risk:(Intercept) cause2:risk:a cause2:risk:b cause1:spline1
-#>                          -0.4264        0.1932        0.4909         -2.747
-#>                          -0.4067        0.2085        0.5039         -2.761
-#> Previous                 -0.4085        0.2086        0.5049         -2.762
-#>          cause1:spline2 cause1:spline3 cause1:spline4
-#>                  -3.620         -6.499         -4.960
-#>                  -3.636         -6.536         -4.983
-#> Previous         -3.637         -6.537         -4.983
-#>          cause1:traject:(Intercept) cause1:traject:a cause1:traject:b
-#>                               2.779           0.7835           0.3182
-#>                               2.789           0.7898           0.3207
-#> Previous                      2.789           0.7900           0.3208
-#>          cause2:spline1 cause2:spline2 cause2:spline3 cause2:spline4
-#>                  -2.796         -3.209         -6.014         -4.736
-#>                  -2.890         -3.309         -6.214         -4.880
-#> Previous         -2.892         -3.312         -6.219         -4.884
-#>          cause2:traject:(Intercept) cause2:traject:a cause2:traject:b
-#>                               3.298           0.2375          -0.3399
-#>                               3.365           0.2468          -0.3478
-#> Previous                      3.368           0.2471          -0.3483
-#>          vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2 vcov:risk1:traject1
-#>                   -1.0663         -0.25795          -0.3431            -0.17815
-#>                   -0.4792          0.07044          -0.1161            -0.09145
-#> Previous          -0.4779          0.08120          -0.1053            -0.09048
-#>          vcov:risk2:traject1 vcov:traject1:traject1 vcov:risk1:traject2
-#>                       0.2747                -0.2824              0.4269
-#>                       0.2791                -0.2546              0.2579
-#> Previous              0.2770                -0.2531              0.2579
+#>          cause1:risk:(Intercept) cause1:risk:a cause1:risk:b cause2:risk:(Intercept) cause2:risk:a
+#>                           0.5585        0.9129       0.08452                 -0.4256        0.1940
+#>                           0.5855        0.9494       0.08945                 -0.4067        0.2085
+#> Previous                  0.5867        0.9493       0.08992                 -0.4085        0.2086
+#>          cause2:risk:b cause1:spline1 cause1:spline2 cause1:spline3 cause1:spline4 cause1:traject:(Intercept)
+#>                 0.4919         -2.748         -3.620         -6.506         -4.962                      2.779
+#>                 0.5039         -2.761         -3.636         -6.536         -4.983                      2.789
+#> Previous        0.5049         -2.762         -3.637         -6.537         -4.983                      2.789
+#>          cause1:traject:a cause1:traject:b cause2:spline1 cause2:spline2 cause2:spline3 cause2:spline4
+#>                    0.7857           0.3190         -2.803         -3.217         -6.027         -4.749
+#>                    0.7898           0.3207         -2.890         -3.309         -6.214         -4.880
+#> Previous           0.7900           0.3208         -2.892         -3.312         -6.219         -4.884
+#>          cause2:traject:(Intercept) cause2:traject:a cause2:traject:b vcov:risk1:risk1 vcov:risk1:risk2
+#>                               3.307           0.2408          -0.3393          -1.0656         -0.25873
+#>                               3.365           0.2468          -0.3478          -0.4792          0.07051
+#> Previous                      3.368           0.2471          -0.3483          -0.4779          0.08120
+#>          vcov:risk2:risk2 vcov:risk1:traject1 vcov:risk2:traject1 vcov:traject1:traject1 vcov:risk1:traject2
+#>                   -0.3498            -0.17954              0.2718                -0.2808              0.4247
+#>                   -0.1161            -0.09142              0.2791                -0.2546              0.2579
+#> Previous          -0.1053            -0.09048              0.2770                -0.2531              0.2579
 #>          vcov:risk2:traject2 vcov:traject1:traject2 vcov:traject2:traject2
-#>                      -0.4858               -0.03244                -0.3073
-#>                      -0.4971               -0.10357                -0.1519
+#>                      -0.4902               -0.03387                -0.3024
+#>                      -0.4971               -0.10359                -0.1518
 #> Previous             -0.4962               -0.10586                -0.1494
 
 print(fits[[length(fits)]]$value, digits = 10)
-#> [1] 7050.314434
+#> [1] 7050.314432
 print(fit                 $value, digits = 10)
 #> [1] 7050.350973
 ```
@@ -491,14 +474,14 @@ function uses numerical differentiation to compute the Hessian.
 ``` r
 system.time(sandwich_est <- mmcif_sandwich(comp_obj, fit$par, n_threads = 4L))
 #>    user  system elapsed 
-#>  37.660   5.479  51.081
+#>  10.911   0.055   3.257
 
 # setting order equal to zero yield no Richardson extrapolation and just
 # standard symmetric difference quotient. This is less precise but faster 
 system.time(sandwich_est_simple <- 
               mmcif_sandwich(comp_obj, fit$par, n_threads = 4L, order = 0L))
 #>    user  system elapsed 
-#>   6.490   0.306  10.557
+#>   2.471   0.012   0.698
 ```
 
 #### Estimates
@@ -567,50 +550,35 @@ rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_risk],
       `Standard errors` = SEs[comp_obj$indices$coef_risk],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_risk],
       Truth = truth[comp_obj$indices$coef_risk])
-#>                        cause1:risk:(Intercept) cause1:risk:a cause1:risk:b
-#> Estimate AGHQ                          0.58673       0.94934       0.08992
-#> Standard errors                        0.07244       0.06901       0.10192
-#> Standard errors simple                 0.07244       0.06901       0.10192
-#> Truth                                  0.67000       1.00000       0.10000
-#>                        cause2:risk:(Intercept) cause2:risk:a cause2:risk:b
-#> Estimate AGHQ                         -0.40847       0.20864        0.5049
-#> Standard errors                        0.09896       0.07072        0.1233
-#> Standard errors simple                 0.09896       0.07072        0.1233
-#> Truth                                 -0.40000       0.25000        0.3000
+#>                        cause1:risk:(Intercept) cause1:risk:a cause1:risk:b cause2:risk:(Intercept)
+#> Estimate AGHQ                          0.58673       0.94934       0.08992                -0.40847
+#> Standard errors                        0.07244       0.06901       0.10192                 0.09896
+#> Standard errors simple                 0.07244       0.06901       0.10192                 0.09896
+#> Truth                                  0.67000       1.00000       0.10000                -0.40000
+#>                        cause2:risk:a cause2:risk:b
+#> Estimate AGHQ                0.20864        0.5049
+#> Standard errors              0.07072        0.1233
+#> Standard errors simple       0.07072        0.1233
+#> Truth                        0.25000        0.3000
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_trajectory],
       `Standard errors` = SEs[comp_obj$indices$coef_trajectory],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_trajectory],
       Truth = truth[comp_obj$indices$coef_trajectory])
-#>                        cause1:spline1 cause1:spline2 cause1:spline3
-#> Estimate AGHQ                 -2.7618        -3.6368        -6.5373
-#> Standard errors                0.1116         0.1321         0.2123
-#> Standard errors simple         0.1116         0.1321         0.2122
-#> Truth                         -2.8546        -3.5848        -6.5119
-#>                        cause1:spline4 cause1:traject:(Intercept)
-#> Estimate AGHQ                 -4.9834                     2.7893
-#> Standard errors                0.1573                     0.1049
-#> Standard errors simple         0.1573                     0.1049
-#> Truth                         -4.9574                     2.8655
-#>                        cause1:traject:a cause1:traject:b cause2:spline1
-#> Estimate AGHQ                   0.78997           0.3208        -2.8925
-#> Standard errors                 0.05137           0.0609         0.2255
-#> Standard errors simple          0.05137           0.0609         0.2254
-#> Truth                           0.80000           0.4000        -2.5969
-#>                        cause2:spline2 cause2:spline3 cause2:spline4
-#> Estimate AGHQ                 -3.3120        -6.2189        -4.8844
-#> Standard errors                0.2296         0.4488         0.3187
-#> Standard errors simple         0.2295         0.4483         0.3184
-#> Truth                         -3.3416        -6.0232        -4.6611
-#>                        cause2:traject:(Intercept) cause2:traject:a
-#> Estimate AGHQ                              3.3677           0.2471
-#> Standard errors                            0.2581           0.0696
-#> Standard errors simple                     0.2580           0.0696
-#> Truth                                      3.1145           0.2500
-#>                        cause2:traject:b
-#> Estimate AGHQ                   -0.3483
-#> Standard errors                  0.1060
-#> Standard errors simple           0.1060
-#> Truth                           -0.2000
+#>                        cause1:spline1 cause1:spline2 cause1:spline3 cause1:spline4 cause1:traject:(Intercept)
+#> Estimate AGHQ                 -2.7618        -3.6368        -6.5373        -4.9834                     2.7893
+#> Standard errors                0.1116         0.1321         0.2123         0.1573                     0.1049
+#> Standard errors simple         0.1116         0.1321         0.2122         0.1573                     0.1049
+#> Truth                         -2.8546        -3.5848        -6.5119        -4.9574                     2.8655
+#>                        cause1:traject:a cause1:traject:b cause2:spline1 cause2:spline2 cause2:spline3
+#> Estimate AGHQ                   0.78997           0.3208        -2.8925        -3.3120        -6.2189
+#> Standard errors                 0.05137           0.0609         0.2255         0.2296         0.4488
+#> Standard errors simple          0.05137           0.0609         0.2254         0.2295         0.4483
+#> Truth                           0.80000           0.4000        -2.5969        -3.3416        -6.0232
+#>                        cause2:spline4 cause2:traject:(Intercept) cause2:traject:a cause2:traject:b
+#> Estimate AGHQ                 -4.8844                     3.3677           0.2471          -0.3483
+#> Standard errors                0.3187                     0.2581           0.0696           0.1060
+#> Standard errors simple         0.3184                     0.2580           0.0696           0.1060
+#> Truth                         -4.6611                     3.1145           0.2500          -0.2000
 
 n_vcov <- (2L * n_causes * (2L * n_causes + 1L)) %/% 2L
 Sigma
@@ -631,31 +599,21 @@ rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$vcov_upper],
       `Standard errors` = SEs[comp_obj$indices$vcov_upper],
       `Standard errors simple` = SEs_simple[comp_obj$indices$vcov_upper],
       Truth = truth[comp_obj$indices$vcov_upper])
-#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2
-#> Estimate AGHQ                   -0.4779          0.08120          -0.1053
-#> Standard errors                  0.2085          0.23666           0.1583
-#> Standard errors simple           0.2085          0.23666           0.1583
-#> Truth                           -0.5921          0.01446          -0.1380
-#>                        vcov:risk1:traject1 vcov:risk2:traject1
-#> Estimate AGHQ                     -0.09048              0.2770
-#> Standard errors                    0.14509              0.1155
-#> Standard errors simple             0.14509              0.1155
-#> Truth                             -0.24947              0.2923
-#>                        vcov:traject1:traject1 vcov:risk1:traject2
-#> Estimate AGHQ                         -0.2531              0.2579
-#> Standard errors                        0.1063              0.2406
-#> Standard errors simple                 0.1063              0.2406
-#> Truth                                 -0.2485              0.3561
-#>                        vcov:risk2:traject2 vcov:traject1:traject2
-#> Estimate AGHQ                      -0.4962                -0.1059
-#> Standard errors                     0.2016                 0.1504
-#> Standard errors simple              0.2016                 0.1504
-#> Truth                              -0.2929                -0.1853
-#>                        vcov:traject2:traject2
-#> Estimate AGHQ                         -0.1494
-#> Standard errors                        0.1873
-#> Standard errors simple                 0.1872
-#> Truth                                 -0.2108
+#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2 vcov:risk1:traject1
+#> Estimate AGHQ                   -0.4779          0.08120          -0.1053            -0.09048
+#> Standard errors                  0.2085          0.23666           0.1583             0.14510
+#> Standard errors simple           0.2085          0.23666           0.1583             0.14509
+#> Truth                           -0.5921          0.01446          -0.1380            -0.24947
+#>                        vcov:risk2:traject1 vcov:traject1:traject1 vcov:risk1:traject2 vcov:risk2:traject2
+#> Estimate AGHQ                       0.2770                -0.2531              0.2579             -0.4962
+#> Standard errors                     0.1155                 0.1063              0.2406              0.2016
+#> Standard errors simple              0.1155                 0.1063              0.2406              0.2016
+#> Truth                               0.2923                -0.2485              0.3561             -0.2929
+#>                        vcov:traject1:traject2 vcov:traject2:traject2
+#> Estimate AGHQ                         -0.1059                -0.1494
+#> Standard errors                        0.1504                 0.1873
+#> Standard errors simple                 0.1504                 0.1872
+#> Truth                                 -0.1853                -0.2108
 
 # on the original covariance matrix scale
 vcov_est <- log_chol_inv(tail(fit$par, n_vcov))
@@ -1044,29 +1002,21 @@ table(dat$cause) # distribution of causes (3 is censored)
 tapply(dat$time, dat$cause, quantile, 
        probs = seq(0, 1, length.out = 11), na.rm = TRUE)
 #> $`1`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 1.389e-06 1.155e-02 6.302e-02 2.279e-01 5.696e-01 9.796e-01 1.312e+00 1.650e+00 
-#>       80%       90%      100% 
-#> 1.887e+00 1.981e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 1.389e-06 1.155e-02 6.302e-02 2.279e-01 5.696e-01 9.796e-01 1.312e+00 1.650e+00 1.887e+00 1.981e+00 2.000e+00 
 #> 
 #> $`2`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.002019 0.090197 0.280351 0.429229 0.658360 0.906824 1.180597 1.409366 
-#>      80%      90%     100% 
-#> 1.674830 1.877513 1.996200 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.002019 0.090197 0.280351 0.429229 0.658360 0.906824 1.180597 1.409366 1.674830 1.877513 1.996200 
 #> 
 #> $`3`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.005216 0.462201 0.836501 1.188546 1.599797 2.000000 2.000000 2.000000 
-#>      80%      90%     100% 
-#> 2.000000 2.000000 2.000000
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.005216 0.462201 0.836501 1.188546 1.599797 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000
 
 # distribution of the left truncation time
 quantile(dat$delayed_entry, probs = seq(0, 1, length.out = 11))
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 7.271e-05 2.151e-01 
-#>       80%       90%      100% 
-#> 4.463e-01 7.110e-01 9.990e-01
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 0.000e+00 7.271e-05 2.151e-01 4.463e-01 7.110e-01 9.990e-01
 ```
 
 #### Optimization
@@ -1099,7 +1049,7 @@ truth <- c(coef_risk, coef_traject_spline, log_chol(Sigma))
 # find the starting values
 system.time(start <- mmcif_start_values(comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   0.104   0.000   0.301
+#>   0.040   0.005   0.021
 
 # we can verify that the gradient is correct again
 gr_package <- mmcif_logLik_grad(
@@ -1109,23 +1059,20 @@ gr_num <- numDeriv::grad(
   method = "simple")
 
 rbind(`Numerical gradient` = gr_num, `Gradient package` = gr_package)
-#>                      [,1]   [,2]  [,3]  [,4]  [,5]  [,6]  [,7]  [,8]   [,9]
-#> Numerical gradient -47.71 -8.791 6.978 7.570 7.152 6.220 5.934 8.550 -28.05
-#> Gradient package   -47.65 -8.753 6.991 7.571 7.179 6.233 5.957 8.573 -28.04
-#>                    [,10]  [,11] [,12] [,13]  [,14]  [,15] [,16] [,17]  [,18]
-#> Numerical gradient 18.37 -47.03 86.44 2.075 -45.32 -17.03 13.93 17.29 -20.57
-#> Gradient package   18.38 -46.99 86.50 2.098 -45.31 -17.02 13.93 17.30 -20.55
-#>                    [,19]  [,20] [,21]  [,22]  [,23]  [,24] [,25]  [,26] [,27]
-#> Numerical gradient 20.15 -1.487 6.760 -5.759 -2.593 -14.53 20.44 -9.739 5.922
-#> Gradient package   20.18 -1.479 6.753 -5.687 -2.036 -14.53 20.37 -9.701 5.931
-#>                     [,28]  [,29] [,30]
-#> Numerical gradient -10.99 -14.59 4.312
-#> Gradient package   -10.97 -14.59 4.324
+#>                      [,1]   [,2]  [,3]  [,4]  [,5]  [,6]  [,7]  [,8]   [,9] [,10]  [,11] [,12] [,13]  [,14]
+#> Numerical gradient -47.71 -8.791 6.978 7.570 7.152 6.220 5.934 8.550 -28.05 18.37 -47.03 86.44 2.075 -45.32
+#> Gradient package   -47.65 -8.753 6.991 7.571 7.179 6.233 5.957 8.573 -28.04 18.38 -46.99 86.50 2.098 -45.31
+#>                     [,15] [,16] [,17]  [,18] [,19]  [,20] [,21]  [,22]  [,23]  [,24] [,25]  [,26] [,27]  [,28]
+#> Numerical gradient -17.03 13.93 17.29 -20.57 20.15 -1.487 6.760 -5.759 -2.593 -14.53 20.44 -9.739 5.922 -10.99
+#> Gradient package   -17.02 13.93 17.30 -20.55 20.18 -1.479 6.753 -5.687 -2.036 -14.53 20.37 -9.701 5.931 -10.97
+#>                     [,29] [,30]
+#> Numerical gradient -14.59 4.312
+#> Gradient package   -14.59 4.324
 
 # optimize the log composite likelihood
 system.time(fit <- mmcif_fit(start$upper, comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   77.97   11.03   96.07
+#>  23.421   0.091   6.524
 
 # the log composite likelihood at different points
 mmcif_logLik(comp_obj, truth, n_threads = 4L, is_log_chol = TRUE)
@@ -1141,14 +1088,14 @@ Compute the sandwich covariance estimator for the delayed-entry fit.
 ``` r
 system.time(sandwich_est <- mmcif_sandwich(comp_obj, fit$par, n_threads = 4L))
 #>    user  system elapsed 
-#>   66.68   14.00   69.46
+#>  18.719   0.045   5.118
 
 # setting order equal to zero yield no Richardson extrapolation and just
 # standard symmetric difference quotient. This is less precise but faster 
 system.time(sandwich_est_simple <- 
               mmcif_sandwich(comp_obj, fit$par, n_threads = 4L, order = 0L))
 #>    user  system elapsed 
-#>  16.215   3.591  15.878
+#>   4.251   0.019   1.183
 ```
 
 #### Estimates
@@ -1203,7 +1150,7 @@ The tables compare the estimates with the true parameter values.
 # the number of call we made
 fit$counts
 #> function gradient 
-#>      232      182
+#>      229      185
 fit$outer.iterations
 #> [1] 3
 
@@ -1216,50 +1163,35 @@ rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_risk],
       `Standard errors` = SEs[comp_obj$indices$coef_risk],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_risk],
       Truth = truth[comp_obj$indices$coef_risk])
-#>                        cause1:risk:(Intercept) cause1:risk:a cause1:risk:b
-#> Estimate AGHQ                          0.57747       0.98262        0.1391
-#> Standard errors                        0.07592       0.08423        0.1053
-#> Standard errors simple                 0.07592       0.08423        0.1053
-#> Truth                                  0.67000       1.00000        0.1000
-#>                        cause2:risk:(Intercept) cause2:risk:a cause2:risk:b
-#> Estimate AGHQ                          -0.4139       0.23007        0.3440
-#> Standard errors                         0.1033       0.07872        0.1175
-#> Standard errors simple                  0.1033       0.07872        0.1175
-#> Truth                                  -0.4000       0.25000        0.3000
+#>                        cause1:risk:(Intercept) cause1:risk:a cause1:risk:b cause2:risk:(Intercept)
+#> Estimate AGHQ                          0.57747       0.98262        0.1391                 -0.4139
+#> Standard errors                        0.07592       0.08423        0.1053                  0.1033
+#> Standard errors simple                 0.07592       0.08423        0.1053                  0.1033
+#> Truth                                  0.67000       1.00000        0.1000                 -0.4000
+#>                        cause2:risk:a cause2:risk:b
+#> Estimate AGHQ                0.23007        0.3440
+#> Standard errors              0.07872        0.1175
+#> Standard errors simple       0.07872        0.1175
+#> Truth                        0.25000        0.3000
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_trajectory],
       `Standard errors` = SEs[comp_obj$indices$coef_trajectory],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_trajectory],
       Truth = truth[comp_obj$indices$coef_trajectory])
-#>                        cause1:spline1 cause1:spline2 cause1:spline3
-#> Estimate AGHQ                 -2.9825         -3.625        -6.6752
-#> Standard errors                0.1641          0.165         0.3374
-#> Standard errors simple         0.1641          0.165         0.3373
-#> Truth                         -3.0513         -3.666        -6.6720
-#>                        cause1:spline4 cause1:traject:(Intercept)
-#> Estimate AGHQ                 -4.7854                     2.5959
-#> Standard errors                0.2232                     0.1503
-#> Standard errors simple         0.2231                     0.1503
-#> Truth                         -4.8560                     2.6778
-#>                        cause1:traject:a cause1:traject:b cause2:spline1
-#> Estimate AGHQ                   0.88400          0.40159        -2.6765
-#> Standard errors                 0.06576          0.07497         0.2108
-#> Standard errors simple          0.06575          0.07497         0.2109
-#> Truth                           0.80000          0.40000        -2.7771
-#>                        cause2:spline2 cause2:spline3 cause2:spline4
-#> Estimate AGHQ                 -3.1360        -5.6399        -4.1479
-#> Standard errors                0.1890         0.4011         0.2565
-#> Standard errors simple         0.1892         0.4010         0.2565
-#> Truth                         -3.3481        -6.2334        -4.6450
-#>                        cause2:traject:(Intercept) cause2:traject:a
-#> Estimate AGHQ                              2.6922          0.24584
-#> Standard errors                            0.2251          0.06472
-#> Standard errors simple                     0.2251          0.06472
-#> Truth                                      3.0259          0.25000
-#>                        cause2:traject:b
-#> Estimate AGHQ                   -0.1689
-#> Standard errors                  0.1198
-#> Standard errors simple           0.1198
-#> Truth                           -0.2000
+#>                        cause1:spline1 cause1:spline2 cause1:spline3 cause1:spline4 cause1:traject:(Intercept)
+#> Estimate AGHQ                 -2.9825         -3.625        -6.6752        -4.7854                     2.5959
+#> Standard errors                0.1641          0.165         0.3374         0.2232                     0.1503
+#> Standard errors simple         0.1642          0.165         0.3373         0.2231                     0.1503
+#> Truth                         -3.0513         -3.666        -6.6720        -4.8560                     2.6778
+#>                        cause1:traject:a cause1:traject:b cause2:spline1 cause2:spline2 cause2:spline3
+#> Estimate AGHQ                   0.88400          0.40159        -2.6765        -3.1360        -5.6399
+#> Standard errors                 0.06576          0.07497         0.2108         0.1890         0.4011
+#> Standard errors simple          0.06575          0.07497         0.2109         0.1892         0.4010
+#> Truth                           0.80000          0.40000        -2.7771        -3.3481        -6.2334
+#>                        cause2:spline4 cause2:traject:(Intercept) cause2:traject:a cause2:traject:b
+#> Estimate AGHQ                 -4.1479                     2.6922          0.24584          -0.1689
+#> Standard errors                0.2565                     0.2251          0.06472           0.1198
+#> Standard errors simple         0.2565                     0.2251          0.06472           0.1198
+#> Truth                         -4.6450                     3.0259          0.25000          -0.2000
 
 n_vcov <- (2L * n_causes * (2L * n_causes + 1L)) %/% 2L
 Sigma
@@ -1270,41 +1202,31 @@ Sigma
 #> [4,]  0.197 -0.250 -0.319  0.903
 log_chol_inv(tail(fit$par, n_vcov))
 #>          [,1]    [,2]     [,3]    [,4]
-#> [1,]  0.33651 -0.1471 -0.07113  0.1426
-#> [2,] -0.14710  0.3690  0.41898 -0.1071
+#> [1,]  0.33650 -0.1471 -0.07113  0.1426
+#> [2,] -0.14711  0.3690  0.41898 -0.1071
 #> [3,] -0.07113  0.4190  0.72052 -0.4198
-#> [4,]  0.14262 -0.1071 -0.41981  0.5897
+#> [4,]  0.14263 -0.1071 -0.41981  0.5897
 
 # on the log Cholesky scale
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$vcov_upper],
       `Standard errors` = SEs[comp_obj$indices$vcov_upper],
       `Standard errors simple` = SEs_simple[comp_obj$indices$vcov_upper],
       Truth = truth[comp_obj$indices$vcov_upper])
-#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2
-#> Estimate AGHQ                   -0.5446         -0.25359          -0.5942
-#> Standard errors                  0.2753          0.22883           0.3426
-#> Standard errors simple           0.2753          0.22876           0.3423
-#> Truth                           -0.5921          0.01446          -0.1380
-#>                        vcov:risk1:traject1 vcov:risk2:traject1
-#> Estimate AGHQ                      -0.1226              0.7027
-#> Standard errors                     0.1953              0.1764
-#> Standard errors simple              0.1953              0.1762
-#> Truth                              -0.2495              0.2923
-#>                        vcov:traject1:traject1 vcov:risk1:traject2
-#> Estimate AGHQ                         -0.7763              0.2459
-#> Standard errors                        0.5254              0.2158
-#> Standard errors simple                 0.5240              0.2157
-#> Truth                                 -0.2485              0.3561
-#>                        vcov:risk2:traject2 vcov:traject1:traject2
-#> Estimate AGHQ                     -0.08116                -0.7230
-#> Standard errors                    0.28628                 0.1277
-#> Standard errors simple             0.28590                 0.1277
-#> Truth                             -0.29291                -0.1853
-#>                        vcov:traject2:traject2
-#> Estimate AGHQ                         -6.8219
-#> Standard errors                        1.6602
-#> Standard errors simple                 1.5702
-#> Truth                                 -0.2108
+#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2 vcov:risk1:traject1
+#> Estimate AGHQ                   -0.5446         -0.25360          -0.5942             -0.1226
+#> Standard errors                  0.2753          0.22882           0.3426              0.1953
+#> Standard errors simple           0.2753          0.22875           0.3423              0.1953
+#> Truth                           -0.5921          0.01446          -0.1380             -0.2495
+#>                        vcov:risk2:traject1 vcov:traject1:traject1 vcov:risk1:traject2 vcov:risk2:traject2
+#> Estimate AGHQ                       0.7027                -0.7763              0.2459            -0.08115
+#> Standard errors                     0.1764                 0.5253              0.2158             0.28626
+#> Standard errors simple              0.1761                 0.5240              0.2157             0.28588
+#> Truth                               0.2923                -0.2485              0.3561            -0.29291
+#>                        vcov:traject1:traject2 vcov:traject2:traject2
+#> Estimate AGHQ                         -0.7230                -6.7960
+#> Standard errors                        0.1277                 1.8958
+#> Standard errors simple                 0.1277                 1.5603
+#> Truth                                 -0.1853                -0.2108
 
 # on the original covariance matrix scale
 vcov_est <- log_chol_inv(tail(fit$par, n_vcov))
@@ -1337,11 +1259,15 @@ Sigma # the true values
 The model can use a different time transformation for each stratum. The
 trajectory covariates change from
 
-$$\vec x_{ij}(t) = (\vec h(t)^\top, \vec z_{ij}^\top)^\top$$
+$$
+\vec x_{ij}(t) = (\vec h(t)^\top, \vec z_{ij}^\top)^\top
+$$
 
 to
 
-$$\vec x_{ij}(t) = (\vec h_{l_{ij}}(t)^\top, \vec z_{ij}^\top)^\top$$
+$$
+\vec x_{ij}(t) = (\vec h_{l_{ij}}(t)^\top, \vec z_{ij}^\top)^\top
+$$
 
 There are $L$ strata, each with a spline basis $\vec h_l(t)$. The index
 $l_{ij}$ identifies the stratum of individual $j$ in cluster $i$. Use
@@ -1503,79 +1429,55 @@ table(dat$cause) # distribution of causes (3 is censored)
 tapply(dat$time, dat$cause, quantile, 
        probs = seq(0, 1, length.out = 11), na.rm = TRUE)
 #> $`1`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 2.491e-06 2.254e-02 1.257e-01 3.135e-01 6.053e-01 9.441e-01 1.229e+00 1.553e+00 
-#>       80%       90%      100% 
-#> 1.809e+00 1.949e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 2.491e-06 2.254e-02 1.257e-01 3.135e-01 6.053e-01 9.441e-01 1.229e+00 1.553e+00 1.809e+00 1.949e+00 2.000e+00 
 #> 
 #> $`2`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 2.161e-10 1.023e-03 1.815e-02 1.198e-01 3.706e-01 8.523e-01 1.432e+00 1.802e+00 
-#>       80%       90%      100% 
-#> 1.959e+00 1.998e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 2.161e-10 1.023e-03 1.815e-02 1.198e-01 3.706e-01 8.523e-01 1.432e+00 1.802e+00 1.959e+00 1.998e+00 2.000e+00 
 #> 
 #> $`3`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 0.0001885 0.4570257 0.8623890 1.2217385 1.6003899 2.0000000 2.0000000 2.0000000 
-#>       80%       90%      100% 
-#> 2.0000000 2.0000000 2.0000000
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 0.0001885 0.4570257 0.8623890 1.2217385 1.6003899 2.0000000 2.0000000 2.0000000 2.0000000 2.0000000 2.0000000
 
 # within strata
 tapply(dat$time, interaction(dat$cause, dat$strata), quantile, 
        probs = seq(0, 1, length.out = 11), na.rm = TRUE)
 #> $`1.s1`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 0.0001022 0.0239065 0.1246552 0.3120237 0.6869977 0.8928432 1.2835877 1.6481640 
-#>       80%       90%      100% 
-#> 1.9030874 1.9707153 1.9998886 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 0.0001022 0.0239065 0.1246552 0.3120237 0.6869977 0.8928432 1.2835877 1.6481640 1.9030874 1.9707153 1.9998886 
 #> 
 #> $`2.s1`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.006063 0.092698 0.286631 0.468654 0.698025 0.919033 1.131461 1.396541 
-#>      80%      90%     100% 
-#> 1.707284 1.868491 1.977970 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.006063 0.092698 0.286631 0.468654 0.698025 0.919033 1.131461 1.396541 1.707284 1.868491 1.977970 
 #> 
 #> $`3.s1`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.004763 0.567089 0.903437 1.294739 1.601904 2.000000 2.000000 2.000000 
-#>      80%      90%     100% 
-#> 2.000000 2.000000 2.000000 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.004763 0.567089 0.903437 1.294739 1.601904 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000 
 #> 
 #> $`1.s2`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.001513 0.062654 0.194127 0.367494 0.598768 0.971182 1.203544 1.424611 
-#>      80%      90%     100% 
-#> 1.665483 1.868098 1.995039 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.001513 0.062654 0.194127 0.367494 0.598768 0.971182 1.203544 1.424611 1.665483 1.868098 1.995039 
 #> 
 #> $`2.s2`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 2.161e-10 2.177e-04 5.389e-03 4.520e-02 2.077e-01 6.665e-01 1.506e+00 1.866e+00 
-#>       80%       90%      100% 
-#> 1.979e+00 1.999e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 2.161e-10 2.177e-04 5.389e-03 4.520e-02 2.077e-01 6.665e-01 1.506e+00 1.866e+00 1.979e+00 1.999e+00 2.000e+00 
 #> 
 #> $`3.s2`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.008548 0.474137 0.889173 1.314717 1.692051 2.000000 2.000000 2.000000 
-#>      80%      90%     100% 
-#> 2.000000 2.000000 2.000000 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.008548 0.474137 0.889173 1.314717 1.692051 2.000000 2.000000 2.000000 2.000000 2.000000 2.000000 
 #> 
 #> $`1.s3`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 2.491e-06 1.177e-03 1.072e-02 5.403e-02 4.041e-01 9.582e-01 1.250e+00 1.783e+00 
-#>       80%       90%      100% 
-#> 1.974e+00 1.994e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 2.491e-06 1.177e-03 1.072e-02 5.403e-02 4.041e-01 9.582e-01 1.250e+00 1.783e+00 1.974e+00 1.994e+00 2.000e+00 
 #> 
 #> $`2.s3`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 7.133e-07 1.678e-03 1.950e-02 1.115e-01 4.179e-01 9.793e-01 1.575e+00 1.855e+00 
-#>       80%       90%      100% 
-#> 1.970e+00 1.997e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 7.133e-07 1.678e-03 1.950e-02 1.115e-01 4.179e-01 9.793e-01 1.575e+00 1.855e+00 1.970e+00 1.997e+00 2.000e+00 
 #> 
 #> $`3.s3`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 0.0001885 0.4129234 0.6988777 1.0541778 1.3786664 1.7758420 2.0000000 2.0000000 
-#>       80%       90%      100% 
-#> 2.0000000 2.0000000 2.0000000
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 0.0001885 0.4129234 0.6988777 1.0541778 1.3786664 1.7758420 2.0000000 2.0000000 2.0000000 2.0000000 2.0000000
 
 # distribution of strata
 table(dat$strata)
@@ -1642,7 +1544,7 @@ truth <- c(coef_risk[permu, ],
 # find the starting values
 system.time(start <- mmcif_start_values(comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   0.179   0.020   0.266
+#>   0.123   0.013   0.059
 
 # we can verify that the gradient is correct again
 gr_package <- mmcif_logLik_grad(
@@ -1652,35 +1554,29 @@ gr_num <- numDeriv::grad(
   method = "simple")
 
 rbind(`Numerical gradient` = gr_num, `Gradient package` = gr_package)
-#>                      [,1]   [,2]  [,3]   [,4]   [,5]  [,6]   [,7]   [,8]   [,9]
-#> Numerical gradient -27.70 0.5557 3.167 -4.275 -7.888 20.91 -15.67 -9.176 -22.88
-#> Gradient package   -27.69 0.5710 3.177 -4.267 -7.870 20.92 -15.66 -9.169 -22.87
-#>                    [,10] [,11]  [,12] [,13] [,14]  [,15] [,16]  [,17] [,18]
-#> Numerical gradient 12.02 7.579 -9.007 10.10 24.54 -36.43 23.52 -11.57 18.89
-#> Gradient package   12.02 7.605 -9.003 10.11 24.56 -36.42 23.52 -11.56 18.90
-#>                     [,19] [,20] [,21]  [,22] [,23] [,24]  [,25]  [,26] [,27]
-#> Numerical gradient -1.542 12.25 10.04 -16.47 15.99 -18.4 -10.09 -3.850 15.52
-#> Gradient package   -1.535 12.26 10.04 -16.47 16.00 -18.4 -10.09 -3.849 15.52
-#>                    [,28] [,29]  [,30] [,31]  [,32] [,33] [,34]  [,35] [,36]
-#> Numerical gradient 10.30 9.963 0.2325 25.19 -16.82 48.57 10.18 -9.259 7.031
-#> Gradient package   10.31 9.965 0.2378 25.21 -16.80 48.57 10.20 -9.239 7.035
-#>                    [,37] [,38] [,39] [,40] [,41] [,42] [,43]  [,44] [,45] [,46]
-#> Numerical gradient 2.899 2.786 7.047 6.840 6.110 2.291 -2.23 -28.18 37.46 4.682
-#> Gradient package   2.904 2.793 7.049 6.842 6.111 2.291 -2.23 -28.17 37.47 4.686
-#>                     [,47] [,48] [,49]  [,50]   [,51] [,52]  [,53] [,54] [,55]
-#> Numerical gradient -28.41 27.85 15.31 -1.697 -0.3346 13.87 -4.902 42.64    23
-#> Gradient package   -28.40 27.86 15.32 -1.693 -0.3308 13.87 -4.888 42.66    23
-#>                    [,56]  [,57] [,58] [,59]  [,60]   [,61] [,62]  [,63] [,64]
-#> Numerical gradient 47.49 -29.17 13.91 26.06 -8.109 -0.2252 12.53 -5.330 25.06
-#> Gradient package   47.52 -29.14 13.92 26.07 -8.102 -0.2216 12.57 -5.194 25.06
-#>                     [,65]  [,66]   [,67] [,68]  [,69] [,70]
-#> Numerical gradient -29.12 -10.13 -0.9177 19.73 -5.218 17.82
-#> Gradient package   -29.14 -10.11 -0.9119 19.72 -5.214 17.84
+#>                      [,1]   [,2]  [,3]   [,4]   [,5]  [,6]   [,7]   [,8]   [,9] [,10] [,11]  [,12] [,13] [,14]
+#> Numerical gradient -27.70 0.5557 3.167 -4.275 -7.888 20.91 -15.67 -9.176 -22.88 12.02 7.579 -9.007 10.10 24.54
+#> Gradient package   -27.69 0.5710 3.177 -4.267 -7.870 20.92 -15.66 -9.169 -22.87 12.02 7.605 -9.003 10.11 24.56
+#>                     [,15] [,16]  [,17] [,18]  [,19] [,20] [,21]  [,22] [,23] [,24]  [,25]  [,26] [,27] [,28]
+#> Numerical gradient -36.43 23.52 -11.57 18.89 -1.542 12.25 10.04 -16.47 15.99 -18.4 -10.09 -3.850 15.52 10.30
+#> Gradient package   -36.42 23.52 -11.56 18.90 -1.535 12.26 10.04 -16.47 16.00 -18.4 -10.09 -3.849 15.52 10.31
+#>                    [,29]  [,30] [,31]  [,32] [,33] [,34]  [,35] [,36] [,37] [,38] [,39] [,40] [,41] [,42]
+#> Numerical gradient 9.963 0.2325 25.19 -16.82 48.57 10.18 -9.259 7.031 2.899 2.786 7.047 6.840 6.110 2.291
+#> Gradient package   9.965 0.2378 25.21 -16.80 48.57 10.20 -9.239 7.035 2.904 2.793 7.049 6.842 6.111 2.291
+#>                    [,43]  [,44] [,45] [,46]  [,47] [,48] [,49]  [,50]   [,51] [,52]  [,53] [,54] [,55] [,56]
+#> Numerical gradient -2.23 -28.18 37.46 4.682 -28.41 27.85 15.31 -1.697 -0.3346 13.87 -4.902 42.64    23 47.49
+#> Gradient package   -2.23 -28.17 37.47 4.686 -28.40 27.86 15.32 -1.693 -0.3308 13.87 -4.888 42.66    23 47.52
+#>                     [,57] [,58] [,59]  [,60]   [,61] [,62]  [,63] [,64]  [,65]  [,66]   [,67] [,68]  [,69]
+#> Numerical gradient -29.17 13.91 26.06 -8.109 -0.2252 12.53 -5.330 25.06 -29.12 -10.13 -0.9177 19.73 -5.218
+#> Gradient package   -29.14 13.92 26.07 -8.102 -0.2216 12.57 -5.194 25.06 -29.14 -10.11 -0.9119 19.72 -5.214
+#>                    [,70]
+#> Numerical gradient 17.82
+#> Gradient package   17.84
 
 # optimize the log composite likelihood
 system.time(fit <- mmcif_fit(start$upper, comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   95.24   40.37   80.81
+#>  24.608   0.259   7.186
 
 # the log composite likelihood at different points
 mmcif_logLik(comp_obj, truth, n_threads = 4L, is_log_chol = TRUE)
@@ -1696,14 +1592,14 @@ Compute the sandwich covariance estimator for the stratified fit.
 ``` r
 system.time(sandwich_est <- mmcif_sandwich(comp_obj, fit$par, n_threads = 4L))
 #>    user  system elapsed 
-#>  155.79   84.77  122.06
+#>  38.692   0.179  10.444
 
 # setting order equal to zero yield no Richardson extrapolation and just
 # standard symmetric difference quotient. This is less precise but faster 
 system.time(sandwich_est_simple <- 
               mmcif_sandwich(comp_obj, fit$par, n_threads = 4L, order = 0L))
 #>    user  system elapsed 
-#>   36.76   19.78   28.35
+#>   9.140   0.116   2.602
 ```
 
 #### Estimates
@@ -1764,7 +1660,7 @@ The tables compare the estimates with the true parameter values.
 # the number of call we made
 fit$counts
 #> function gradient 
-#>      277      203
+#>      276      203
 fit$outer.iterations
 #> [1] 3
 
@@ -1777,160 +1673,110 @@ rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_risk],
       `Standard errors` = SEs[comp_obj$indices$coef_risk],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_risk],
       Truth = truth[comp_obj$indices$coef_risk])
-#>                        cause1:risk:stratas1 cause1:risk:stratas2
-#> Estimate AGHQ                        0.7923              -0.1759
-#> Standard errors                      0.1630               0.1172
-#> Standard errors simple               0.1630               0.1172
-#> Truth                                0.9000              -0.2000
-#>                        cause1:risk:stratas3 cause1:risk:stratas1:a
-#> Estimate AGHQ                      0.001269                 1.0592
-#> Standard errors                    0.197074                 0.1606
-#> Standard errors simple             0.197072                 0.1606
-#> Truth                              0.000000                 1.0000
-#>                        cause1:risk:stratas2:a cause1:risk:stratas3:a
-#> Estimate AGHQ                         0.53805                0.03489
-#> Standard errors                       0.09333                0.14148
-#> Standard errors simple                0.09333                0.14148
-#> Truth                                 0.50000                0.00000
-#>                        cause1:risk:stratas1:b cause1:risk:stratas2:b
-#> Estimate AGHQ                         0.05839                -0.1338
-#> Standard errors                       0.24080                 0.1515
-#> Standard errors simple                0.24080                 0.1515
-#> Truth                                 0.10000                 0.0000
-#>                        cause1:risk:stratas3:b cause2:risk:stratas1
-#> Estimate AGHQ                         0.09211              -0.2901
-#> Standard errors                       0.30169               0.1932
-#> Standard errors simple                0.30169               0.1932
-#> Truth                                 0.50000              -0.4000
-#>                        cause2:risk:stratas2 cause2:risk:stratas3
-#> Estimate AGHQ                       0.06883                1.450
-#> Standard errors                     0.11723                0.162
-#> Standard errors simple              0.11723                0.162
-#> Truth                               0.00000                1.500
-#>                        cause2:risk:stratas1:a cause2:risk:stratas2:a
-#> Estimate AGHQ                          0.3512                 0.5659
-#> Standard errors                        0.1696                 0.1021
-#> Standard errors simple                 0.1696                 0.1021
-#> Truth                                  0.2500                 0.5000
-#>                        cause2:risk:stratas3:a cause2:risk:stratas1:b
-#> Estimate AGHQ                         -0.3922                 0.7425
-#> Standard errors                        0.1274                 0.2507
-#> Standard errors simple                 0.1274                 0.2507
-#> Truth                                 -0.2500                 0.3000
-#>                        cause2:risk:stratas2:b cause2:risk:stratas3:b
-#> Estimate AGHQ                         0.07194                 0.0682
-#> Standard errors                       0.16243                 0.2369
-#> Standard errors simple                0.16243                 0.2369
-#> Truth                                 0.25000                 0.0000
+#>                        cause1:risk:stratas1 cause1:risk:stratas2 cause1:risk:stratas3 cause1:risk:stratas1:a
+#> Estimate AGHQ                        0.7923              -0.1759             0.001269                 1.0592
+#> Standard errors                      0.1630               0.1172             0.197074                 0.1606
+#> Standard errors simple               0.1630               0.1172             0.197072                 0.1606
+#> Truth                                0.9000              -0.2000             0.000000                 1.0000
+#>                        cause1:risk:stratas2:a cause1:risk:stratas3:a cause1:risk:stratas1:b
+#> Estimate AGHQ                         0.53805                0.03489                0.05839
+#> Standard errors                       0.09333                0.14148                0.24080
+#> Standard errors simple                0.09333                0.14148                0.24080
+#> Truth                                 0.50000                0.00000                0.10000
+#>                        cause1:risk:stratas2:b cause1:risk:stratas3:b cause2:risk:stratas1 cause2:risk:stratas2
+#> Estimate AGHQ                         -0.1338                0.09211              -0.2901              0.06883
+#> Standard errors                        0.1515                0.30169               0.1932              0.11723
+#> Standard errors simple                 0.1515                0.30169               0.1932              0.11723
+#> Truth                                  0.0000                0.50000              -0.4000              0.00000
+#>                        cause2:risk:stratas3 cause2:risk:stratas1:a cause2:risk:stratas2:a
+#> Estimate AGHQ                         1.450                 0.3512                 0.5659
+#> Standard errors                       0.162                 0.1696                 0.1021
+#> Standard errors simple                0.162                 0.1696                 0.1021
+#> Truth                                 1.500                 0.2500                 0.5000
+#>                        cause2:risk:stratas3:a cause2:risk:stratas1:b cause2:risk:stratas2:b
+#> Estimate AGHQ                         -0.3922                 0.7425                0.07194
+#> Standard errors                        0.1274                 0.2507                0.16243
+#> Standard errors simple                 0.1274                 0.2507                0.16243
+#> Truth                                 -0.2500                 0.3000                0.25000
+#>                        cause2:risk:stratas3:b
+#> Estimate AGHQ                          0.0682
+#> Standard errors                        0.2369
+#> Standard errors simple                 0.2369
+#> Truth                                  0.0000
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_trajectory],
       `Standard errors` = SEs[comp_obj$indices$coef_trajectory],
       `Standard errors simple` = SEs_simple[comp_obj$indices$coef_trajectory],
       Truth = truth[comp_obj$indices$coef_trajectory])
-#>                        cause1:stratas1:spline1 cause1:stratas1:spline2
-#> Estimate AGHQ                          -3.2010                 -3.5607
-#> Standard errors                         0.2427                  0.2601
-#> Standard errors simple                  0.2428                  0.2602
-#> Truth                                  -2.8430                 -3.3002
-#>                        cause1:stratas1:spline3 cause1:stratas1:spline4
-#> Estimate AGHQ                          -6.7795                 -5.1280
-#> Standard errors                         0.4561                  0.2910
-#> Standard errors simple                  0.4561                  0.2911
-#> Truth                                  -6.2296                 -4.5237
-#>                        cause1:stratas2:spline1 cause1:stratas2:spline2
-#> Estimate AGHQ                          -3.7158                 -4.5710
-#> Standard errors                         0.3601                  0.3229
-#> Standard errors simple                  0.3609                  0.3235
-#> Truth                                  -3.5537                 -4.1252
-#>                        cause1:stratas2:spline3 cause1:stratas2:spline4
-#> Estimate AGHQ                          -8.5852                 -6.2917
-#> Standard errors                         0.7571                  0.4279
-#> Standard errors simple                  0.7585                  0.4281
-#> Truth                                  -7.7871                 -5.6546
-#>                        cause1:stratas3:spline1 cause1:stratas3:spline2
-#> Estimate AGHQ                          -1.7813                 -2.0843
-#> Standard errors                         0.2582                  0.2723
-#> Standard errors simple                  0.2583                  0.2724
-#> Truth                                  -1.7769                 -2.0626
-#>                        cause1:stratas3:spline3 cause1:stratas3:spline4
-#> Estimate AGHQ                          -4.0289                 -3.0246
-#> Standard errors                         0.3674                  0.2751
-#> Standard errors simple                  0.3674                  0.2752
-#> Truth                                  -3.8935                 -2.8273
-#>                        cause1:traject:stratas1 cause1:traject:stratas2
-#> Estimate AGHQ                           2.8064                  3.6768
-#> Standard errors                         0.2388                  0.3796
-#> Standard errors simple                  0.2389                  0.3803
-#> Truth                                   2.4724                  3.5529
-#>                        cause1:traject:stratas3 cause1:traject:stratas1:a
-#> Estimate AGHQ                           1.7957                    0.8952
-#> Standard errors                         0.2393                    0.1052
-#> Standard errors simple                  0.2393                    0.1052
-#> Truth                                   1.4265                    0.8000
-#>                        cause1:traject:stratas2:a cause1:traject:stratas3:a
-#> Estimate AGHQ                           -0.01428                   -0.1030
-#> Standard errors                          0.10678                    0.1968
-#> Standard errors simple                   0.10678                    0.1968
-#> Truth                                    0.00000                    0.0000
-#>                        cause1:traject:stratas1:b cause1:traject:stratas2:b
-#> Estimate AGHQ                             0.4838                    0.4796
-#> Standard errors                           0.1813                    0.1592
-#> Standard errors simple                    0.1813                    0.1592
-#> Truth                                     0.4000                    0.4000
-#>                        cause1:traject:stratas3:b cause2:stratas1:spline1
-#> Estimate AGHQ                             0.5816                  -5.761
-#> Standard errors                           0.2325                   2.134
-#> Standard errors simple                    0.2325                   2.187
-#> Truth                                     0.4000                  -7.489
-#>                        cause2:stratas1:spline2 cause2:stratas1:spline3
-#> Estimate AGHQ                           -7.035                 -14.726
-#> Standard errors                          1.473                   4.730
-#> Standard errors simple                   1.506                   4.828
-#> Truth                                   -8.627                 -16.185
-#>                        cause2:stratas1:spline4 cause2:stratas2:spline1
-#> Estimate AGHQ                          -16.473                 -2.8102
-#> Standard errors                          2.939                  0.2073
-#> Standard errors simple                   2.939                  0.2073
-#> Truth                                  -11.545                 -2.4964
-#>                        cause2:stratas2:spline2 cause2:stratas2:spline3
-#> Estimate AGHQ                          -2.9688                 -5.8040
-#> Standard errors                         0.2003                  0.3985
-#> Standard errors simple                  0.2003                  0.3984
-#> Truth                                  -2.8756                 -5.3949
-#>                        cause2:stratas2:spline4 cause2:stratas3:spline1
-#> Estimate AGHQ                          -4.3456                 -3.3808
-#> Standard errors                         0.2495                  0.2145
-#> Standard errors simple                  0.2495                  0.2147
-#> Truth                                  -3.8482                 -3.1205
-#>                        cause2:stratas3:spline2 cause2:stratas3:spline3
-#> Estimate AGHQ                          -3.8469                 -7.5452
-#> Standard errors                         0.1953                  0.4057
-#> Standard errors simple                  0.1955                  0.4061
-#> Truth                                  -3.5945                 -6.7437
-#>                        cause2:stratas3:spline4 cause2:traject:stratas1
-#> Estimate AGHQ                          -5.1459                   5.845
-#> Standard errors                         0.2331                   2.183
-#> Standard errors simple                  0.2332                   2.238
-#> Truth                                  -4.8103                   7.839
-#>                        cause2:traject:stratas2 cause2:traject:stratas3
-#> Estimate AGHQ                           2.4703                  3.3416
-#> Standard errors                         0.2028                  0.2059
-#> Standard errors simple                  0.2028                  0.2060
-#> Truth                                   2.4130                  2.9538
-#>                        cause2:traject:stratas1:a cause2:traject:stratas2:a
-#> Estimate AGHQ                             0.7082                    0.1265
-#> Standard errors                           0.1865                    0.0823
-#> Standard errors simple                    0.1864                    0.0823
-#> Truth                                     0.2500                    0.0000
-#>                        cause2:traject:stratas3:a cause2:traject:stratas1:b
-#> Estimate AGHQ                            0.20878                     0.115
-#> Standard errors                          0.07843                     0.244
-#> Standard errors simple                   0.07843                     0.244
-#> Truth                                    0.25000                    -0.200
-#>                        cause2:traject:stratas2:b cause2:traject:stratas3:b
-#> Estimate AGHQ                          -0.009036                   -0.1022
-#> Standard errors                         0.139463                    0.1222
-#> Standard errors simple                  0.139463                    0.1222
-#> Truth                                  -0.200000                    0.0000
+#>                        cause1:stratas1:spline1 cause1:stratas1:spline2 cause1:stratas1:spline3
+#> Estimate AGHQ                          -3.2010                 -3.5607                 -6.7795
+#> Standard errors                         0.2427                  0.2601                  0.4561
+#> Standard errors simple                  0.2428                  0.2602                  0.4561
+#> Truth                                  -2.8430                 -3.3002                 -6.2296
+#>                        cause1:stratas1:spline4 cause1:stratas2:spline1 cause1:stratas2:spline2
+#> Estimate AGHQ                          -5.1280                 -3.7158                 -4.5710
+#> Standard errors                         0.2910                  0.3601                  0.3229
+#> Standard errors simple                  0.2911                  0.3609                  0.3235
+#> Truth                                  -4.5237                 -3.5537                 -4.1252
+#>                        cause1:stratas2:spline3 cause1:stratas2:spline4 cause1:stratas3:spline1
+#> Estimate AGHQ                          -8.5852                 -6.2917                 -1.7813
+#> Standard errors                         0.7571                  0.4279                  0.2582
+#> Standard errors simple                  0.7585                  0.4281                  0.2583
+#> Truth                                  -7.7871                 -5.6546                 -1.7769
+#>                        cause1:stratas3:spline2 cause1:stratas3:spline3 cause1:stratas3:spline4
+#> Estimate AGHQ                          -2.0843                 -4.0289                 -3.0246
+#> Standard errors                         0.2723                  0.3674                  0.2751
+#> Standard errors simple                  0.2724                  0.3674                  0.2752
+#> Truth                                  -2.0626                 -3.8935                 -2.8273
+#>                        cause1:traject:stratas1 cause1:traject:stratas2 cause1:traject:stratas3
+#> Estimate AGHQ                           2.8064                  3.6768                  1.7957
+#> Standard errors                         0.2388                  0.3796                  0.2393
+#> Standard errors simple                  0.2389                  0.3803                  0.2393
+#> Truth                                   2.4724                  3.5529                  1.4265
+#>                        cause1:traject:stratas1:a cause1:traject:stratas2:a cause1:traject:stratas3:a
+#> Estimate AGHQ                             0.8952                  -0.01428                   -0.1030
+#> Standard errors                           0.1052                   0.10678                    0.1968
+#> Standard errors simple                    0.1052                   0.10678                    0.1968
+#> Truth                                     0.8000                   0.00000                    0.0000
+#>                        cause1:traject:stratas1:b cause1:traject:stratas2:b cause1:traject:stratas3:b
+#> Estimate AGHQ                             0.4838                    0.4796                    0.5816
+#> Standard errors                           0.1813                    0.1592                    0.2325
+#> Standard errors simple                    0.1813                    0.1592                    0.2325
+#> Truth                                     0.4000                    0.4000                    0.4000
+#>                        cause2:stratas1:spline1 cause2:stratas1:spline2 cause2:stratas1:spline3
+#> Estimate AGHQ                           -5.761                  -7.035                 -14.726
+#> Standard errors                          2.134                   1.473                   4.730
+#> Standard errors simple                   2.187                   1.506                   4.828
+#> Truth                                   -7.489                  -8.627                 -16.185
+#>                        cause2:stratas1:spline4 cause2:stratas2:spline1 cause2:stratas2:spline2
+#> Estimate AGHQ                          -16.473                 -2.8102                 -2.9688
+#> Standard errors                          2.939                  0.2073                  0.2003
+#> Standard errors simple                   2.939                  0.2073                  0.2003
+#> Truth                                  -11.545                 -2.4964                 -2.8756
+#>                        cause2:stratas2:spline3 cause2:stratas2:spline4 cause2:stratas3:spline1
+#> Estimate AGHQ                          -5.8040                 -4.3456                 -3.3808
+#> Standard errors                         0.3985                  0.2495                  0.2145
+#> Standard errors simple                  0.3984                  0.2495                  0.2147
+#> Truth                                  -5.3949                 -3.8482                 -3.1205
+#>                        cause2:stratas3:spline2 cause2:stratas3:spline3 cause2:stratas3:spline4
+#> Estimate AGHQ                          -3.8469                 -7.5452                 -5.1459
+#> Standard errors                         0.1953                  0.4057                  0.2331
+#> Standard errors simple                  0.1955                  0.4061                  0.2332
+#> Truth                                  -3.5945                 -6.7437                 -4.8103
+#>                        cause2:traject:stratas1 cause2:traject:stratas2 cause2:traject:stratas3
+#> Estimate AGHQ                            5.845                  2.4703                  3.3416
+#> Standard errors                          2.183                  0.2028                  0.2059
+#> Standard errors simple                   2.238                  0.2028                  0.2060
+#> Truth                                    7.839                  2.4130                  2.9538
+#>                        cause2:traject:stratas1:a cause2:traject:stratas2:a cause2:traject:stratas3:a
+#> Estimate AGHQ                             0.7082                    0.1265                   0.20878
+#> Standard errors                           0.1865                    0.0823                   0.07843
+#> Standard errors simple                    0.1864                    0.0823                   0.07843
+#> Truth                                     0.2500                    0.0000                   0.25000
+#>                        cause2:traject:stratas1:b cause2:traject:stratas2:b cause2:traject:stratas3:b
+#> Estimate AGHQ                              0.115                 -0.009036                   -0.1022
+#> Standard errors                            0.244                  0.139463                    0.1222
+#> Standard errors simple                     0.244                  0.139463                    0.1222
+#> Truth                                     -0.200                 -0.200000                    0.0000
 
 n_vcov <- (2L * n_causes * (2L * n_causes + 1L)) %/% 2L
 Sigma
@@ -1951,31 +1797,21 @@ rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$vcov_upper],
       `Standard errors` = SEs[comp_obj$indices$vcov_upper],
       `Standard errors simple` = SEs_simple[comp_obj$indices$vcov_upper],
       Truth = truth[comp_obj$indices$vcov_upper])
-#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2
-#> Estimate AGHQ                   -0.3056          0.24697          -0.2024
-#> Standard errors                  0.1951          0.24672           0.1543
-#> Standard errors simple           0.1951          0.24671           0.1543
-#> Truth                           -0.5921          0.01446          -0.1380
-#>                        vcov:risk1:traject1 vcov:risk2:traject1
-#> Estimate AGHQ                     -0.00994              0.2593
-#> Standard errors                    0.20102              0.1760
-#> Standard errors simple             0.20101              0.1760
-#> Truth                             -0.24947              0.2923
-#>                        vcov:traject1:traject1 vcov:risk1:traject2
-#> Estimate AGHQ                         -0.0669              0.4060
-#> Standard errors                        0.1073              0.2190
-#> Standard errors simple                 0.1074              0.2190
-#> Truth                                 -0.2485              0.3561
-#>                        vcov:risk2:traject2 vcov:traject1:traject2
-#> Estimate AGHQ                     -0.07042                -0.3221
-#> Standard errors                    0.23721                 0.1872
-#> Standard errors simple             0.23720                 0.1872
-#> Truth                             -0.29291                -0.1853
-#>                        vcov:traject2:traject2
-#> Estimate AGHQ                        -0.06618
-#> Standard errors                       0.15167
-#> Standard errors simple                0.15168
-#> Truth                                -0.21077
+#>                        vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2 vcov:risk1:traject1
+#> Estimate AGHQ                   -0.3056          0.24697          -0.2024            -0.00994
+#> Standard errors                  0.1951          0.24672           0.1543             0.20102
+#> Standard errors simple           0.1951          0.24671           0.1543             0.20101
+#> Truth                           -0.5921          0.01446          -0.1380            -0.24947
+#>                        vcov:risk2:traject1 vcov:traject1:traject1 vcov:risk1:traject2 vcov:risk2:traject2
+#> Estimate AGHQ                       0.2593                -0.0669              0.4060            -0.07042
+#> Standard errors                     0.1760                 0.1073              0.2190             0.23721
+#> Standard errors simple              0.1760                 0.1074              0.2190             0.23720
+#> Truth                               0.2923                -0.2485              0.3561            -0.29291
+#>                        vcov:traject1:traject2 vcov:traject2:traject2
+#> Estimate AGHQ                         -0.3221               -0.06618
+#> Standard errors                        0.1872                0.15167
+#> Standard errors simple                 0.1872                0.15168
+#> Truth                                 -0.1853               -0.21077
 
 # on the original covariance matrix scale
 vcov_est <- log_chol_inv(tail(fit$par, n_vcov))
@@ -2141,28 +1977,20 @@ table(dat$cause) # distribution of causes (4 is censored)
 tapply(dat$time, dat$cause, quantile, 
        probs = seq(0, 1, length.out = 11), na.rm = TRUE)
 #> $`1`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 1.208e-05 2.442e-02 1.202e-01 3.211e-01 5.966e-01 9.704e-01 1.347e+00 1.625e+00 
-#>       80%       90%      100% 
-#> 1.848e+00 1.970e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 1.208e-05 2.442e-02 1.202e-01 3.211e-01 5.966e-01 9.704e-01 1.347e+00 1.625e+00 1.848e+00 1.970e+00 2.000e+00 
 #> 
 #> $`2`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.008254 0.167846 0.273404 0.474006 0.660235 0.847364 1.170765 1.356371 
-#>      80%      90%     100% 
-#> 1.583251 1.779544 1.986833 
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.008254 0.167846 0.273404 0.474006 0.660235 0.847364 1.170765 1.356371 1.583251 1.779544 1.986833 
 #> 
 #> $`3`
-#>        0%       10%       20%       30%       40%       50%       60%       70% 
-#> 2.183e-09 5.804e-04 4.394e-03 2.310e-02 1.124e-01 3.283e-01 7.082e-01 1.266e+00 
-#>       80%       90%      100% 
-#> 1.744e+00 1.953e+00 2.000e+00 
+#>        0%       10%       20%       30%       40%       50%       60%       70%       80%       90%      100% 
+#> 2.183e-09 5.804e-04 4.394e-03 2.310e-02 1.124e-01 3.283e-01 7.082e-01 1.266e+00 1.744e+00 1.953e+00 2.000e+00 
 #> 
 #> $`4`
-#>       0%      10%      20%      30%      40%      50%      60%      70% 
-#> 0.001316 0.373174 0.756691 1.046705 1.352014 1.712767 2.000000 2.000000 
-#>      80%      90%     100% 
-#> 2.000000 2.000000 2.000000
+#>       0%      10%      20%      30%      40%      50%      60%      70%      80%      90%     100% 
+#> 0.001316 0.373174 0.756691 1.046705 1.352014 1.712767 2.000000 2.000000 2.000000 2.000000 2.000000
 ```
 
 #### Optimization
@@ -2212,10 +2040,10 @@ bench::mark(
 #> # A tibble: 4 × 6
 #>   expression         min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>    <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 one thread       258ms    271ms      3.39        0B        0
-#> 2 two threads      245ms    253ms      3.81        0B        0
-#> 3 three threads    306ms    343ms      2.95        0B        0
-#> 4 four threads     325ms    341ms      2.88        0B        0
+#> 1 one thread     156.9ms  158.3ms      6.28        0B        0
+#> 2 two threads     80.7ms   82.5ms     12.1         0B        0
+#> 3 three threads     56ms   56.6ms     17.6         0B        0
+#> 4 four threads    41.7ms   43.1ms     21.7         0B        0
 
 # next, we compute the gradient of the log composite likelihood at the true 
 # parameters. First we assign a few functions to verify the result. You can 
@@ -2254,30 +2082,21 @@ rbind(
   `Numerical gradient` = 
     c(head(gr_num, -21), d_upper_to_full(tail(gr_num, 21))), 
   `Gradient package` = gr_package)
-#>                      [,1]  [,2]   [,3]   [,4]   [,5]  [,6]  [,7]  [,8]  [,9]
-#> Numerical gradient -12.31 31.09 -7.838 -10.01 -4.852 8.847 30.30 26.62 8.099
-#> Gradient package   -12.27 31.12 -7.826  -9.99 -4.831 8.855 30.34 26.65 8.112
-#>                     [,10]  [,11]  [,12] [,13]  [,14]  [,15] [,16]  [,17] [,18]
-#> Numerical gradient -26.43 -22.79 -36.52 33.58 -140.7 -114.7 64.62 -42.28 42.93
-#> Gradient package   -26.40 -22.77 -36.51 33.59 -140.6 -114.6 64.64 -42.26 42.94
-#>                     [,19] [,20]  [,21]  [,22]  [,23]  [,24]   [,25]  [,26]
-#> Numerical gradient -46.17 1.290 -43.46 -24.32 -14.81 -12.04 -0.6390 -30.67
-#> Gradient package   -46.16 1.296 -43.44 -24.30 -14.80 -12.02 -0.6251 -30.66
-#>                    [,27]  [,28] [,29] [,30]  [,31] [,32]   [,33]  [,34] [,35]
-#> Numerical gradient 12.39 -53.91 47.59 21.85 -9.969 1.282 -0.1266 -23.35    11
-#> Gradient package   12.40 -53.87 47.64 21.86 -9.958 1.301 -0.1205 -23.33    11
-#>                    [,36] [,37] [,38]  [,39] [,40]  [,41] [,42]   [,43]  [,44]
-#> Numerical gradient 4.289 1.282 1.723 -1.338 4.958 -17.27 1.489 -0.1266 -1.338
-#> Gradient package   4.292 1.301 1.782 -1.331 4.965 -17.27 1.492 -0.1205 -1.331
-#>                    [,45] [,46] [,47]  [,48]  [,49] [,50] [,51] [,52]  [,53]
-#> Numerical gradient 11.76 10.78 4.457 -9.690 -23.35 4.958 10.78 61.63 -4.773
-#> Gradient package   11.77 10.79 4.459 -9.682 -23.33 4.965 10.79 61.66 -4.771
-#>                     [,54] [,55]  [,56] [,57]  [,58]  [,59]  [,60] [,61] [,62]
-#> Numerical gradient -7.281    11 -17.27 4.457 -4.773 -28.36 0.5672 4.289 1.489
-#> Gradient package   -7.275    11 -17.27 4.459 -4.771 -28.36 0.5682 4.292 1.492
-#>                     [,63]  [,64]  [,65]  [,66]
-#> Numerical gradient -9.690 -7.281 0.5672 -24.40
-#> Gradient package   -9.682 -7.275 0.5682 -24.39
+#>                      [,1]  [,2]   [,3]   [,4]   [,5]  [,6]  [,7]  [,8]  [,9]  [,10]  [,11]  [,12] [,13]  [,14]
+#> Numerical gradient -12.31 31.09 -7.838 -10.01 -4.852 8.847 30.30 26.62 8.099 -26.43 -22.79 -36.52 33.58 -140.7
+#> Gradient package   -12.27 31.12 -7.826  -9.99 -4.831 8.855 30.34 26.65 8.112 -26.40 -22.77 -36.51 33.59 -140.6
+#>                     [,15] [,16]  [,17] [,18]  [,19] [,20]  [,21]  [,22]  [,23]  [,24]   [,25]  [,26] [,27]
+#> Numerical gradient -114.7 64.62 -42.28 42.93 -46.17 1.290 -43.46 -24.32 -14.81 -12.04 -0.6390 -30.67 12.39
+#> Gradient package   -114.6 64.64 -42.26 42.94 -46.16 1.296 -43.44 -24.30 -14.80 -12.02 -0.6251 -30.66 12.40
+#>                     [,28] [,29] [,30]  [,31] [,32]   [,33]  [,34] [,35] [,36] [,37] [,38]  [,39] [,40]  [,41]
+#> Numerical gradient -53.91 47.59 21.85 -9.969 1.282 -0.1266 -23.35    11 4.289 1.282 1.723 -1.338 4.958 -17.27
+#> Gradient package   -53.87 47.64 21.86 -9.958 1.301 -0.1205 -23.33    11 4.292 1.301 1.782 -1.331 4.965 -17.27
+#>                    [,42]   [,43]  [,44] [,45] [,46] [,47]  [,48]  [,49] [,50] [,51] [,52]  [,53]  [,54] [,55]
+#> Numerical gradient 1.489 -0.1266 -1.338 11.76 10.78 4.457 -9.690 -23.35 4.958 10.78 61.63 -4.773 -7.281    11
+#> Gradient package   1.492 -0.1205 -1.331 11.77 10.79 4.459 -9.682 -23.33 4.965 10.79 61.66 -4.771 -7.275    11
+#>                     [,56] [,57]  [,58]  [,59]  [,60] [,61] [,62]  [,63]  [,64]  [,65]  [,66]
+#> Numerical gradient -17.27 4.457 -4.773 -28.36 0.5672 4.289 1.489 -9.690 -7.281 0.5672 -24.40
+#> Gradient package   -17.27 4.459 -4.771 -28.36 0.5682 4.292 1.492 -9.682 -7.275 0.5682 -24.39
 
 # check the time to compute the gradient of the log composite likelihood
 bench::mark(
@@ -2289,17 +2108,17 @@ bench::mark(
 #> # A tibble: 4 × 6
 #>   expression         min   median `itr/sec` mem_alloc `gc/sec`
 #>   <bch:expr>    <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>
-#> 1 one thread       541ms    563ms      1.71      576B        0
-#> 2 two threads      560ms    576ms      1.75      576B        0
-#> 3 three threads    560ms    600ms      1.65      576B        0
-#> 4 four threads     528ms    575ms      1.77      576B        0
+#> 1 one thread     267.1ms    269ms      3.70      576B        0
+#> 2 two threads    137.9ms  138.9ms      7.15      576B        0
+#> 3 three threads   95.5ms   96.4ms     10.3       576B        0
+#> 4 four threads    71.4ms   72.2ms     13.8       576B        0
 ```
 
 ``` r
 # find the starting values
 system.time(start <- mmcif_start_values(comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>   0.068   0.000   0.129
+#>   0.059   0.006   0.028
 
 # the maximum likelihood without the random effects. Note that this is not 
 # comparable with the composite likelihood
@@ -2308,9 +2127,8 @@ attr(start, "logLik")
 
 # examples of using log_chol and log_chol_inv
 log_chol(Sigma)
-#>  [1] -0.22549 -0.23806 -0.61665  0.32702 -0.15220 -0.85216 -0.25435 -0.27707
-#>  [9]  0.04456 -1.13869  0.23305 -0.20476 -0.04309 -0.26711 -0.72931 -0.10650
-#> [17] -0.13590 -0.31620 -0.06137 -0.22815 -0.43807
+#>  [1] -0.22549 -0.23806 -0.61665  0.32702 -0.15220 -0.85216 -0.25435 -0.27707  0.04456 -1.13869  0.23305
+#> [12] -0.20476 -0.04309 -0.26711 -0.72931 -0.10650 -0.13590 -0.31620 -0.06137 -0.22815 -0.43807
 stopifnot(all.equal(Sigma, log_chol(Sigma) |> log_chol_inv()))
 
 # set true values
@@ -2324,29 +2142,23 @@ gr_num <- numDeriv::grad(
   method = "simple")
 
 rbind(`Numerical gradient` = gr_num, `Gradient package` = gr_package)
-#>                      [,1]  [,2]   [,3]   [,4]   [,5]  [,6]  [,7]  [,8]  [,9]
-#> Numerical gradient -12.31 31.09 -7.838 -10.01 -4.852 8.847 30.30 26.62 8.099
-#> Gradient package   -12.27 31.12 -7.826  -9.99 -4.831 8.855 30.34 26.65 8.112
-#>                     [,10]  [,11]  [,12] [,13]  [,14]  [,15] [,16]  [,17] [,18]
-#> Numerical gradient -26.43 -22.79 -36.52 33.58 -140.7 -114.7 64.62 -42.28 42.93
-#> Gradient package   -26.40 -22.77 -36.51 33.59 -140.6 -114.6 64.64 -42.26 42.94
-#>                     [,19] [,20]  [,21]  [,22]  [,23]  [,24]   [,25]  [,26]
-#> Numerical gradient -46.17 1.290 -43.46 -24.32 -14.81 -12.04 -0.6390 -30.67
-#> Gradient package   -46.16 1.296 -43.44 -24.30 -14.80 -12.02 -0.6251 -30.66
-#>                    [,27]  [,28] [,29] [,30]   [,31]  [,32] [,33] [,34]  [,35]
-#> Numerical gradient 12.39 -53.91 47.59 21.85 -0.4164 -10.54 3.338 6.787 -10.20
-#> Gradient package   12.40 -53.87 47.64 21.86 -0.4096 -10.53 3.370 6.794 -10.19
-#>                    [,36]  [,37]  [,38] [,39] [,40] [,41]  [,42] [,43] [,44]
-#> Numerical gradient 7.139 -64.61 -28.17 19.71 13.75 17.77 -5.903 5.459 12.02
-#> Gradient package   7.140 -64.59 -28.16 19.71 13.75 17.78 -5.893 5.463 12.02
-#>                     [,45] [,46] [,47] [,48]  [,49] [,50]  [,51]
-#> Numerical gradient -13.32 8.965 14.98 6.459 -1.974 11.67 -20.32
-#> Gradient package   -13.32 8.970 14.99 6.468 -1.970 11.68 -20.31
+#>                      [,1]  [,2]   [,3]   [,4]   [,5]  [,6]  [,7]  [,8]  [,9]  [,10]  [,11]  [,12] [,13]  [,14]
+#> Numerical gradient -12.31 31.09 -7.838 -10.01 -4.852 8.847 30.30 26.62 8.099 -26.43 -22.79 -36.52 33.58 -140.7
+#> Gradient package   -12.27 31.12 -7.826  -9.99 -4.831 8.855 30.34 26.65 8.112 -26.40 -22.77 -36.51 33.59 -140.6
+#>                     [,15] [,16]  [,17] [,18]  [,19] [,20]  [,21]  [,22]  [,23]  [,24]   [,25]  [,26] [,27]
+#> Numerical gradient -114.7 64.62 -42.28 42.93 -46.17 1.290 -43.46 -24.32 -14.81 -12.04 -0.6390 -30.67 12.39
+#> Gradient package   -114.6 64.64 -42.26 42.94 -46.16 1.296 -43.44 -24.30 -14.80 -12.02 -0.6251 -30.66 12.40
+#>                     [,28] [,29] [,30]   [,31]  [,32] [,33] [,34]  [,35] [,36]  [,37]  [,38] [,39] [,40] [,41]
+#> Numerical gradient -53.91 47.59 21.85 -0.4164 -10.54 3.338 6.787 -10.20 7.139 -64.61 -28.17 19.71 13.75 17.77
+#> Gradient package   -53.87 47.64 21.86 -0.4096 -10.53 3.370 6.794 -10.19 7.140 -64.59 -28.16 19.71 13.75 17.78
+#>                     [,42] [,43] [,44]  [,45] [,46] [,47] [,48]  [,49] [,50]  [,51]
+#> Numerical gradient -5.903 5.459 12.02 -13.32 8.965 14.98 6.459 -1.974 11.67 -20.32
+#> Gradient package   -5.893 5.463 12.02 -13.32 8.970 14.99 6.468 -1.970 11.68 -20.31
 
 # optimize the log composite likelihood
 system.time(fit <- mmcif_fit(start$upper, comp_obj, n_threads = 4L))
 #>    user  system elapsed 
-#>  235.46   25.24  228.13
+#>  94.059   0.255  24.259
 
 # the log composite likelihood at different points
 mmcif_logLik(comp_obj, truth, n_threads = 4L, is_log_chol = TRUE)
@@ -2360,7 +2172,7 @@ mmcif_logLik(comp_obj, start$upper, n_threads = 4L, is_log_chol = TRUE)
 ``` r
 system.time(sandwich_est <- mmcif_sandwich(comp_obj, fit$par, n_threads = 4L))
 #>    user  system elapsed 
-#>  334.00   88.95  247.06
+#> 132.098   0.402  34.215
 ```
 
 #### Estimates
@@ -2415,7 +2227,7 @@ parameter values.
 # the number of call we made
 fit$counts
 #> function gradient 
-#>      260      163
+#>      265      165
 fit$outer.iterations
 #> [1] 3
 
@@ -2426,45 +2238,33 @@ SEs <- diag(sandwich_est) |> sqrt()
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_risk],
       `Standard errors` = SEs[comp_obj$indices$coef_risk],
       Truth = truth[comp_obj$indices$coef_risk])
-#>                 cause1:risk:(Intercept) cause1:risk:a cause1:risk:b
-#> Estimate AGHQ                    0.8021       1.12964       0.07603
-#> Standard errors                  0.1214       0.09789       0.14625
-#> Truth                            0.6700       1.00000       0.10000
-#>                 cause2:risk:(Intercept) cause2:risk:a cause2:risk:b
-#> Estimate AGHQ                   -0.4107        0.3102        0.4007
-#> Standard errors                  0.1596        0.1007        0.1563
-#> Truth                           -0.4000        0.2500        0.3000
-#>                 cause3:risk:(Intercept) cause3:risk:a cause3:risk:b
-#> Estimate AGHQ                    0.7289      -0.09139        0.1775
-#> Standard errors                  0.1177       0.09107        0.1383
-#> Truth                            0.5600      -0.20000        0.1400
+#>                 cause1:risk:(Intercept) cause1:risk:a cause1:risk:b cause2:risk:(Intercept) cause2:risk:a
+#> Estimate AGHQ                    0.8021       1.12964       0.07603                 -0.4107        0.3102
+#> Standard errors                  0.1214       0.09789       0.14625                  0.1596        0.1007
+#> Truth                            0.6700       1.00000       0.10000                 -0.4000        0.2500
+#>                 cause2:risk:b cause3:risk:(Intercept) cause3:risk:a cause3:risk:b
+#> Estimate AGHQ          0.4007                  0.7289      -0.09139        0.1775
+#> Standard errors        0.1563                  0.1177       0.09107        0.1383
+#> Truth                  0.3000                  0.5600      -0.20000        0.1400
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$coef_trajectory],
       `Standard errors` = SEs[comp_obj$indices$coef_trajectory],
       Truth = truth[comp_obj$indices$coef_trajectory])
-#>                 cause1:spline1 cause1:spline2 cause1:spline3 cause1:spline4
-#> Estimate AGHQ          -2.6193        -3.1929        -5.8675        -4.2491
-#> Standard errors         0.1501         0.1606         0.3004         0.1824
-#> Truth                  -2.7317        -3.2379        -5.9914        -4.3616
-#>                 cause1:traject:(Intercept) cause1:traject:a cause1:traject:b
-#> Estimate AGHQ                        2.171          0.74094          0.55567
-#> Standard errors                      0.148          0.06118          0.09657
-#> Truth                                2.332          0.80000          0.40000
-#>                 cause2:spline1 cause2:spline2 cause2:spline3 cause2:spline4
-#> Estimate AGHQ          -2.1502        -2.3567        -4.8792        -3.4815
-#> Standard errors         0.1823         0.1869         0.3438         0.2718
-#> Truth                  -1.7410        -2.3637        -4.1591        -3.3332
-#>                 cause2:traject:(Intercept) cause2:traject:a cause2:traject:b
-#> Estimate AGHQ                       2.2600           0.1995          -0.3201
-#> Standard errors                     0.2002           0.0830           0.1316
-#> Truth                               2.0684           0.2500          -0.2000
-#>                 cause3:spline1 cause3:spline2 cause3:spline3 cause3:spline4
-#> Estimate AGHQ           -2.597        -3.1564        -5.8773        -4.2059
-#> Standard errors          0.189         0.1856         0.3938         0.2154
-#> Truth                   -2.805        -3.4571        -6.2620        -4.6750
-#>                 cause3:traject:(Intercept) cause3:traject:a cause3:traject:b
-#> Estimate AGHQ                        2.687          0.61696         -0.49655
-#> Standard errors                      0.196          0.06466          0.08898
-#> Truth                                2.988          0.66000         -0.64000
+#>                 cause1:spline1 cause1:spline2 cause1:spline3 cause1:spline4 cause1:traject:(Intercept)
+#> Estimate AGHQ          -2.6193        -3.1929        -5.8675        -4.2491                      2.171
+#> Standard errors         0.1501         0.1606         0.3004         0.1824                      0.148
+#> Truth                  -2.7317        -3.2379        -5.9914        -4.3616                      2.332
+#>                 cause1:traject:a cause1:traject:b cause2:spline1 cause2:spline2 cause2:spline3 cause2:spline4
+#> Estimate AGHQ            0.74094          0.55567        -2.1502         -2.357        -4.8792        -3.4815
+#> Standard errors          0.06118          0.09657         0.1824          0.187         0.3438         0.2719
+#> Truth                    0.80000          0.40000        -1.7410         -2.364        -4.1591        -3.3332
+#>                 cause2:traject:(Intercept) cause2:traject:a cause2:traject:b cause3:spline1 cause3:spline2
+#> Estimate AGHQ                       2.2599           0.1995          -0.3201         -2.597        -3.1564
+#> Standard errors                     0.2002           0.0830           0.1316          0.189         0.1856
+#> Truth                               2.0684           0.2500          -0.2000         -2.805        -3.4571
+#>                 cause3:spline3 cause3:spline4 cause3:traject:(Intercept) cause3:traject:a cause3:traject:b
+#> Estimate AGHQ          -5.8773        -4.2059                      2.687          0.61696         -0.49655
+#> Standard errors         0.3938         0.2154                      0.196          0.06466          0.08898
+#> Truth                  -6.2620        -4.6750                      2.988          0.66000         -0.64000
 
 n_vcov <- (2L * n_causes * (2L * n_causes + 1L)) %/% 2L
 Sigma
@@ -2477,49 +2277,37 @@ Sigma
 #> [6,] -0.085 -0.048 -0.149  0.031 -0.077  0.602
 log_chol_inv(tail(fit$par, n_vcov))
 #>          [,1]     [,2]     [,3]      [,4]     [,5]      [,6]
-#> [1,]  0.81924 -0.10912  0.58007 -0.253450  0.26732 -0.073753
-#> [2,] -0.10912  0.87727  0.08714 -0.128459 -0.10945 -0.076062
-#> [3,]  0.58007  0.08714  0.75852 -0.072051  0.10346 -0.065547
-#> [4,] -0.25345 -0.12846 -0.07205  0.323638 -0.19312  0.005015
-#> [5,]  0.26732 -0.10945  0.10346 -0.193125  0.28624  0.037219
-#> [6,] -0.07375 -0.07606 -0.06555  0.005015  0.03722  0.268680
+#> [1,]  0.81924 -0.10914  0.58008 -0.253441  0.26731 -0.073768
+#> [2,] -0.10914  0.87728  0.08713 -0.128445 -0.10944 -0.076077
+#> [3,]  0.58008  0.08713  0.75853 -0.072040  0.10346 -0.065567
+#> [4,] -0.25344 -0.12845 -0.07204  0.323633 -0.19313  0.005022
+#> [5,]  0.26731 -0.10944  0.10346 -0.193133  0.28621  0.037216
+#> [6,] -0.07377 -0.07608 -0.06557  0.005022  0.03722  0.268676
 
 # on the log Cholesky scale
 rbind(`Estimate AGHQ` = fit$par[comp_obj$indices$vcov_upper],
       `Standard errors` = SEs[comp_obj$indices$vcov_upper],
       Truth = truth[comp_obj$indices$vcov_upper])
-#>                 vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2
-#> Estimate AGHQ           -0.09969          -0.1206         -0.07382
-#> Standard errors          0.19922           0.3328          0.28120
-#> Truth                   -0.22549          -0.2381         -0.61665
-#>                 vcov:risk1:risk3 vcov:risk2:risk3 vcov:risk3:risk3
-#> Estimate AGHQ             0.6409           0.1770          -0.5753
-#> Standard errors           0.2165           0.2229           0.2811
-#> Truth                     0.3270          -0.1522          -0.8522
-#>                 vcov:risk1:traject1 vcov:risk2:traject1 vcov:risk3:traject1
-#> Estimate AGHQ               -0.2800             -0.1746             0.24588
-#> Standard errors              0.1438              0.2049             0.23326
-#> Truth                       -0.2543             -0.2771             0.04456
-#>                 vcov:traject1:traject1 vcov:risk1:traject2 vcov:risk2:traject2
-#> Estimate AGHQ                  -0.9345              0.2953             -0.0795
-#> Standard errors                 0.6173              0.2210              0.2707
-#> Truth                          -1.1387              0.2330             -0.2048
-#>                 vcov:risk3:traject2 vcov:traject1:traject2
-#> Estimate AGHQ              -0.12754                -0.2366
-#> Standard errors             0.29701                 0.3772
-#> Truth                      -0.04309                -0.2671
-#>                 vcov:traject2:traject2 vcov:risk1:traject3 vcov:risk2:traject3
-#> Estimate AGHQ                  -1.0584            -0.08148            -0.09247
-#> Standard errors                 0.8588             0.15367             0.17984
-#> Truth                          -0.7293            -0.10650            -0.13590
-#>                 vcov:risk3:traject3 vcov:traject1:traject3
-#> Estimate AGHQ              0.005407               -0.08982
-#> Standard errors            0.198420                0.30710
-#> Truth                     -0.316202               -0.06137
-#>                 vcov:traject2:traject3 vcov:traject3:traject3
-#> Estimate AGHQ                  0.09615                -0.7216
-#> Standard errors                0.44381                 0.3711
-#> Truth                         -0.22815                -0.4381
+#>                 vcov:risk1:risk1 vcov:risk1:risk2 vcov:risk2:risk2 vcov:risk1:risk3 vcov:risk2:risk3
+#> Estimate AGHQ           -0.09969          -0.1206         -0.07382           0.6409           0.1770
+#> Standard errors          0.19922           0.3328          0.28119           0.2165           0.2229
+#> Truth                   -0.22549          -0.2381         -0.61665           0.3270          -0.1522
+#>                 vcov:risk3:risk3 vcov:risk1:traject1 vcov:risk2:traject1 vcov:risk3:traject1
+#> Estimate AGHQ            -0.5753             -0.2800             -0.1746             0.24589
+#> Standard errors           0.2811              0.1438              0.2049             0.23330
+#> Truth                    -0.8522             -0.2543             -0.2771             0.04456
+#>                 vcov:traject1:traject1 vcov:risk1:traject2 vcov:risk2:traject2 vcov:risk3:traject2
+#> Estimate AGHQ                  -0.9345              0.2953            -0.07949            -0.12754
+#> Standard errors                 0.6175              0.2210             0.27074             0.29707
+#> Truth                          -1.1387              0.2330            -0.20476            -0.04309
+#>                 vcov:traject1:traject2 vcov:traject2:traject2 vcov:risk1:traject3 vcov:risk2:traject3
+#> Estimate AGHQ                  -0.2367                -1.0585             -0.0815            -0.09249
+#> Standard errors                 0.3774                 0.8595              0.1537             0.17985
+#> Truth                          -0.2671                -0.7293             -0.1065            -0.13590
+#>                 vcov:risk3:traject3 vcov:traject1:traject3 vcov:traject2:traject3 vcov:traject3:traject3
+#> Estimate AGHQ              0.005397               -0.08982                0.09616                -0.7217
+#> Standard errors            0.198428                0.30713                0.44399                 0.3712
+#> Truth                     -0.316202               -0.06137               -0.22815                -0.4381
 
 # on the original covariance matrix scale
 vcov_est <- log_chol_inv(tail(fit$par, n_vcov))
@@ -2533,20 +2321,13 @@ vcov_show <- cbind(Estimates = vcov_est, NA, SEs = vcov_SE)
 colnames(vcov_show) <- 
   c(rep("Est.", NCOL(vcov_est)), "", rep("SE", NCOL(vcov_est)))
 print(vcov_show, na.print = "")
-#>        Est.    Est.    Est.     Est.    Est.      Est.      SE     SE     SE
-#> [1,] 0.8192 -0.1091 0.58007 -0.25345  0.2673 -0.073753  0.3264 0.2913 0.2711
-#> [2,]         0.8773 0.08714 -0.12846 -0.1094 -0.076062         0.4388 0.2581
-#> [3,]                0.75852 -0.07205  0.1035 -0.065547                0.3014
-#> [4,]                         0.32364 -0.1931  0.005015                      
-#> [5,]                                  0.2862  0.037219                      
-#> [6,]                                          0.268680                      
-#>          SE     SE      SE
-#> [1,] 0.1303 0.2044 0.13877
-#> [2,] 0.1437 0.2249 0.15369
-#> [3,] 0.1165 0.1979 0.13008
-#> [4,] 0.1167 0.1103 0.08523
-#> [5,]        0.1585 0.14040
-#> [6,]               0.12487
+#>        Est.    Est.    Est.     Est.    Est.      Est.      SE     SE     SE     SE     SE      SE
+#> [1,] 0.8192 -0.1091 0.58008 -0.25344  0.2673 -0.073768  0.3264 0.2913 0.2711 0.1303 0.2045 0.13878
+#> [2,]         0.8773 0.08713 -0.12845 -0.1094 -0.076077         0.4388 0.2581 0.1437 0.2250 0.15370
+#> [3,]                0.75853 -0.07204  0.1035 -0.065567                0.3013 0.1165 0.1979 0.13008
+#> [4,]                         0.32363 -0.1931  0.005022                       0.1167 0.1103 0.08524
+#> [5,]                                  0.2862  0.037216                              0.1586 0.14042
+#> [6,]                                          0.268676                                     0.12487
 
 Sigma # the true values
 #>        [,1]   [,2]   [,3]   [,4]   [,5]   [,6]
